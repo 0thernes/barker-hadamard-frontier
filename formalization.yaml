@@ -1,0 +1,32 @@
+# Formalization Metadata (`barker-hadamard-frontier`)
+name: barker-hadamard-frontier
+version: 1.0.0
+author: Alexander Stephen Donahue
+orcid: 0009-0006-8168-9648
+affiliation: Independent Researcher, Spokane, WA, USA
+lean_toolchain: leanprover/lean4:v4.35.0
+mathlib_dependency: none
+palomar_comparator:
+  config: lean/comparator.json
+  challenge_module: PalomarChallenge
+  solution_module: PalomarSolution
+  theorem_count: 15
+upstream_targets:
+  - repository: https://github.com/google-deepmind/formal-conjectures
+    commit: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+    file: FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean
+    declaration: Arxiv.«2104.00502».barker_conjecture
+    status_in_this_repo: reduced_to_H_CirculantHadamard_and_odd_case_unconditionally_proved
+  - repository: https://github.com/google-deepmind/formal-conjectures
+    commit: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+    file: FormalConjectures/Arxiv/2402.13202/CirculantHadamard.lean
+    declaration: CirculantHadamard.circulant_hadamard_conjecture
+    status_in_this_repo: hypothesis_interface_only_not_imported
+six_kernels:
+  - lean
+  - leanchecker --fresh
+  - leanchecker-paranoid
+  - con-leche --verified
+  - con-ron --verified
+  - nanoda_bin
+peer_reviewed: false

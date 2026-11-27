@@ -1,0 +1,27 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "BarkerFrontier.Palomar.prove_t1a",
+    "BarkerFrontier.Palomar.prove_t1b",
+    "BarkerFrontier.Palomar.prove_t1c",
+    "BarkerFrontier.Palomar.prove_t1d",
+    "BarkerFrontier.Palomar.prove_t2a",
+    "BarkerFrontier.Palomar.prove_t2b",
+    "BarkerFrontier.Palomar.prove_t2c",
+    "BarkerFrontier.Palomar.prove_t2d",
+    "BarkerFrontier.Palomar.prove_t2e",
+    "BarkerFrontier.Palomar.prove_t2f",
+    "BarkerFrontier.Palomar.prove_t3a",
+    "BarkerFrontier.Palomar.prove_t3b",
+    "BarkerFrontier.Palomar.prove_t3c",
+    "BarkerFrontier.Palomar.prove_t3d",
+    "BarkerFrontier.Palomar.prove_all_barker_theorems"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

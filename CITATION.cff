@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, dataset, or paper, please cite it as below."
+title: "A Zero-Mathlib Lean 4.35.0 Formalization of the Odd-Length Barker Classification and Kernel-Checked Reduction to Ryser's Circulant Hadamard Conjecture"
+version: "1.0.0"
+date-released: "2026-11-26"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/barker-hadamard-frontier"
+license: "Apache-2.0"
+keywords:
+  - "Barker sequences"
+  - "Circulant Hadamard matrices"
+  - "Ryser conjecture"
+  - "Lean 4"
+  - "formal verification"
+  - "Palomar comparator"

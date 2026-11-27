@@ -1,0 +1,25 @@
+# Lean 4 / Lake build caches
+lean/.lake/
+
+# Python caches & virtualenvs
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# TeX build intermediates (keep paper/main.tex, paper/refs.bib, and frozen dist/ artifacts)
+paper/build/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

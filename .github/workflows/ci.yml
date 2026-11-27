@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Alexander Stephen Donahue
+# Informational CI workflow (Build Standard v1.2.0 — zero push/merge gates).
+
+name: Sovereign Verification CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-six-kernels:
+    name: Lean 4.35.0 Six-Kernel & Palomar Comparator Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install bubblewrap for Palomar Comparator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+
+      - name: Install elan & Lean 4.35.0
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Run 6-kernel + Palomar Comparator + live negative kernel test
+        run: bash scripts/verify_lean_six_kernels.sh
+
+      - name: Tamper-injecting negative Palomar Comparator & axiom-gate test
+        run: |
+          rm -rf /tmp/neg_lean_test
+          cp -r lean /tmp/neg_lean_test
+          # Test 1: Inject sorry into PalomarSolution.lean -> comparator must reject
+          python3 -c '
+          p = "/tmp/neg_lean_test/PalomarSolution.lean"
+          s = open(p).read()
+          old = "public theorem prove_t1a : T1aStmt := Solution.prove_t1a"
+          assert old in s
+          open(p, "w").write(s.replace(old, "public theorem prove_t1a : T1aStmt := by sorry", 1))
+          '
+          (cd /tmp/neg_lean_test && lake build PalomarSolution && ! lake comparator --config comparator.json --paranoid)
+          # Test 2: Inject custom axiom into PalomarSolution.lean -> comparator + axiom gate must reject
+          cp lean/PalomarSolution.lean /tmp/neg_lean_test/PalomarSolution.lean
+          python3 -c '
+          p = "/tmp/neg_lean_test/PalomarSolution.lean"
+          s = open(p).read()
+          old = "public theorem prove_t1a : T1aStmt := Solution.prove_t1a"
+          assert old in s
+          rep = "public axiom bogus_ci_axiom : T1aStmt\npublic theorem prove_t1a : T1aStmt := bogus_ci_axiom"
+          open(p, "w").write(s.replace(old, rep, 1))
+          '
+          (cd /tmp/neg_lean_test && lake build PalomarSolution && ! lake comparator --config comparator.json --paranoid)
+          (cd /tmp/neg_lean_test && lake env lean VerifyAxioms.lean > /tmp/neg_axioms.txt)
+          grep -q "bogus_ci_axiom" /tmp/neg_axioms.txt
+          ! diff -u results/lean_axioms.txt /tmp/neg_axioms.txt >/dev/null
+          rm -rf /tmp/neg_lean_test /tmp/neg_axioms.txt
+
+  python-oracle-and-axioms:
+    name: Independent Python Oracle, Hypothesis Tests & README Axiom Parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install test and lint tools
+        run: pip install pytest hypothesis ruff mypy
+
+      - name: Run independent exact-integer oracle & README axiom check
+        run: |
+          python scripts/barker_oracle.py --max-n 16
+          python scripts/check_readme_axioms.py
+          pytest tests/test_barker_oracle.py -v
+          ruff check scripts tests
+          mypy scripts --ignore-missing-imports
+
+  paper-tectonic-check:
+    name: AMS-LaTeX Paper Build, Clean-Room arXiv & SHA-256 Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tectonic
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          sudo mv tectonic /usr/local/bin/tectonic
+
+      - name: Compile paper/main.tex & clean-room compile dist/arxiv_submission.tar.gz
+        run: |
+          mkdir -p paper/build
+          tectonic -X compile paper/main.tex --outdir paper/build --keep-intermediates --keep-logs
+          ! grep -E "Overfull|Undefined|Error" paper/build/main.log
+          mkdir -p /tmp/arxiv_cleanroom/out
+          tar -xzf dist/arxiv_submission.tar.gz -C /tmp/arxiv_cleanroom
+          tectonic -X compile /tmp/arxiv_cleanroom/main.tex --outdir /tmp/arxiv_cleanroom/out
+          test -s /tmp/arxiv_cleanroom/out/main.pdf
+
+      - name: Verify CHECKSUMS.sha256
+        run: sha256sum -c CHECKSUMS.sha256

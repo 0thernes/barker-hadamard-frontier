@@ -1,0 +1,451 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ccorr}{C}
+\newcommand{\Rcorr}{R}
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\newcommand{\code}[1]{\texttt{\small\hyphenchar\font=`\-\relax #1}}
+\emergencystretch=1.5em
+
+\title[Odd Barker Classification and Circulant Hadamard Reduction]{%
+A Zero-Mathlib Lean 4.35.0 Formalization of the Odd-Length Barker Classification
+and Kernel-Checked Reduction to Ryser's Circulant Hadamard Conjecture}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Not peer reviewed. Machine-checked artifact suite verified in Lean 4.35.0 across six independent kernel checkers.}
+
+\date{November 26, 2026}
+
+\subjclass[2020]{Primary 05B20; Secondary 11B83, 68V20, 94A55}
+\keywords{Barker sequences, circulant Hadamard matrices, Ryser's conjecture, Lean 4 formalization, kernel-checked reduction}
+
+\begin{document}
+
+\begin{abstract}
+A \emph{Barker sequence} of length $n$ is a finite sequence $a = (a_0,\dots,a_{n-1}) \in \{+1,-1\}^n$
+whose nontrivial aperiodic autocorrelations $\Ccorr_k(a) = \sum_{i=0}^{n-1-k} a_i a_{i+k}$ satisfy
+$|\Ccorr_k(a)| \le 1$ for all $1 \le k < n$. The Barker Conjecture—tracked as an open target
+\code{Arxiv.2104.00502.barker\_conjecture} in \code{google-deepmind/formal-conjectures}
+(commit \code{9097e2f90e66})—asserts that every Barker sequence has length $n \le 13$.
+
+We present a completely self-contained, zero-Mathlib Lean~4.35.0 formalization
+(\code{barker-hadamard-frontier}) establishing fourteen theorems across three pillars, verified with zero
+\code{sorry} and zero custom axioms across six independent proof checkers (\code{lean},
+\code{leanchecker --fresh}, \code{leanchecker-paranoid}, \code{con-leche --verified},
+\code{con-ron --verified}, and \code{nanoda\_bin}):
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Even-length structural laws (\code{T1a}--\code{T1d}):} The periodic mod-$4$ congruence
+    $\Rcorr_u(a) \equiv n \pmod 4$, impossibility of $n \equiv 2 \pmod 4$ for $n \ge 6$, exact construction
+    of an integer circulant Hadamard matrix $M^\top M = n I$ for every even Barker sequence with $n > 2$,
+    and the perfect-square law $(\sum_{i=0}^{n-1} a_i)^2 = n$ (forcing $n = 4u^2$).
+  \item \textbf{Complete odd-length classification (\code{T2a}--\code{T2f}):} A fully mechanized proof of the
+    Turyn--Storer~(1961) / Schmidt--Willms~(2016) theorem that every odd-length Barker sequence has length
+    $n \in \{1, 3, 5, 7, 11, 13\}$, using computable run-endpoint scanners, an exact involution half-counting
+    and $3$-spacing argument for the run lower bound $2 s_e - 3 \le n$, and a one-step telescoping potential
+    for the run upper bound $n \le s_1 + s_e + 1$.
+  \item \textbf{Kernel-checked reduction and upstream statement bridge (\code{T3a}--\code{T3d}):} An exact
+    machine-checked implication $H_{\mathrm{CH}} \Rightarrow \text{BarkerConjecture}$ bridging the verbatim
+    upstream \code{formal-conjectures} statement to Ryser's integer Circulant Hadamard Conjecture $H_{\mathrm{CH}}$,
+    together with constructive witnesses for all eight known lengths $\{1,2,3,4,5,7,11,13\}$ and an adversarial
+    length-$15$ witness showing that relaxing $|\Ccorr_k| \le 1$ to $|\Ccorr_k| \le 2$ breaks the length-$13$ barrier.
+\end{enumerate}
+\textbf{Epistemic boundary.} This work is \emph{not peer reviewed} and does \emph{not} unconditionally
+prove Ryser's Circulant Hadamard Conjecture or the even-length Barker Conjecture inside its zero-Mathlib kernel;
+rather, it unconditionally formalizes the classical odd-length classification and even-length structural filter,
+and proves the exact reduction from Barker's Conjecture to $H_{\mathrm{CH}}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Epistemic Scope}
+
+Binary sequences with minimal aperiodic autocorrelation were introduced by R.~H.~Barker~\cite{Barker1953}
+for frame synchronization in digital communication systems.
+
+\begin{definition}[Barker and circulant Hadamard sequences]\label{def:barker}
+Let $a = (a_0,\dots,a_{n-1}) \in \{+1,-1\}^n$. For $k \in \N$, its \emph{aperiodic autocorrelation} is
+\[
+  \Ccorr_k(a) := \sum_{i=0}^{n-1-k} a_i a_{i+k},
+\]
+and for $u \in \{0,\dots,n\}$, its \emph{periodic autocorrelation} is
+\[
+  \Rcorr_u(a) := \sum_{i=0}^{n-1} a_i a_{(i+u)\bmod n}.
+\]
+We call $a$ a \emph{Barker sequence} if $|\Ccorr_k(a)| \le 1$ for every $1 \le k < n$.
+We call $a$ an \emph{integer circulant Hadamard generator} if the $n \times n$ circulant matrix
+$M_{i,j} = a_{(j-i)\bmod n}$ satisfies $M^\top M = n I_n$, i.e.,
+$\sum_{r=0}^{n-1} M_{r,i} M_{r,j} = n \delta_{i,j}$ for all $0 \le i,j < n$.
+\end{definition}
+
+Only eight lengths are known to admit Barker sequences:
+\[
+  n \in \{1, 2, 3, 4, 5, 7, 11, 13\}.
+\]
+In 1961, Turyn and Storer~\cite{TurynStorer1961} proved that no odd-length Barker sequence exists for $n > 13$
+and that every even-length Barker sequence with $n > 2$ has $4 \mid n$ and generates a circulant Hadamard
+matrix of order $n = 4u^2$. Subsequent work by Turyn~\cite{Turyn1965}, Jedwab~\cite{Jedwab2008},
+and Willms~\cite{Willms2021} placed severe number-theoretic restrictions on hypothetical even-length
+counterexamples (ruling out all even $n$ below $4 \cdot 10^{33}$ and connecting the problem to Ryser's
+Circulant Hadamard Conjecture, which asserts that no circulant Hadamard matrix has order $n > 4$).
+In 2016, Schmidt and Willms~\cite{SchmidtWillms2016} published a remarkably concise elementary proof of
+the odd-length classification $n \in \{1,3,5,7,11,13\}$ using only skew-symmetry, the Turyn--Storer doubling
+relation, and a run-length analysis.
+
+\subsection*{Upstream Formal-Conjectures Context and Honest Scope}
+In the \code{google-deepmind\slash formal-conjectures} benchmark~\cite{FormalConjectures2026} (pinned commit
+\code{9097e2f90e66}):
+\begin{itemize}
+  \item \code{FormalConjectures\slash Arxiv\slash 2104.00502\slash BarkerSequence.lean} states \code{barker\_conjecture}
+    as \code{@[category research open, AMS 5 11 94]} directly over \code{List Int} with
+    \code{aperiodicAutocorrelation a k := (List.zipWith ($\cdot * \cdot$) a (a.drop k)).sum}.
+  \item \code{FormalConjectures\slash Arxiv\slash 2402.13202\slash CirculantHadamard.lean} states
+    \code{circulant\_hadamard\_conjecture} and marks it \code{@[category research solved]},
+    citing an external Lean~4 proof (September~23, 2026, \code{github.com\slash openai\slash math},
+    commit \code{adc7f1241b42}).
+\end{itemize}
+To keep our trusted computing base minimal and our epistemic boundary completely transparent:
+\begin{enumerate}[label=(\alph*)]
+  \item We do \emph{not} import Mathlib and we do \emph{not} import any external Circulant Hadamard proof.
+  \item Every unconditional theorem in this paper (\code{T1a}--\code{T1d}, \code{T2a}--\code{T2f}, \code{T3b},
+    \code{T3c}, plus all non-vacuity and adversarial sharpness witnesses) is proved from first principles in
+    Lean~4.35.0 core.
+  \item The full Barker Conjecture is proved \emph{conditionally} as the exact kernel-checked reduction
+    \code{T3a}/\code{T3d}: $H_{\mathrm{CH}} \Rightarrow \text{UpstreamBarkerConjecture}$, where $H_{\mathrm{CH}}$
+    is Ryser's integer Circulant Hadamard Conjecture (\code{IsIntCirculantHadamard a -> a.length <= 4}).
+\end{enumerate}
+
+\section{Pillar 1: Periodic Autocorrelation and Even-Length Circulant Hadamard Bridge}
+
+The first pillar formalizes the periodic-aperiodic splitting and the exact bridge from even-length Barker
+sequences to integer circulant Hadamard matrices in \code{PeriodicEven.lean}.
+All four theorems \code{T1a}--\code{T1d} depend strictly on the two constructive axioms
+\code{[propext, Quot.sound]} (zero \code{Classical.choice}).
+
+\begin{theorem}[Periodic Mod-$4$ Congruence; Lean \code{T1a}]\label{thm:t1a}
+For every $a \in \{+1,-1\}^n$ and every $0 \le u \le n$,
+\[
+  \Rcorr_u(a) = \Ccorr_u(a) + \Ccorr_{n-u}(a) \equiv n \pmod 4.
+\]
+\end{theorem}
+
+\begin{proof}
+Splitting the index set $\{0,\dots,n-1\}$ into $[0, n-u)$ and $[n-u, n)$ yields
+$\Rcorr_u(a) = \Ccorr_u(a) + \Ccorr_{n-u}(a)$. For any $x,y \in \{+1,-1\}$, the four-case identity
+$xy \equiv x - y + 1 \pmod 4$ holds identically. Summing over $i=0,\dots,n-1$ and using the cyclic
+invariance $\sum_{i=0}^{n-1} a_{(i+u)\bmod n} = \sum_{i=0}^{n-1} a_i$ gives
+$\Rcorr_u(a) \equiv \sum_i a_i - \sum_i a_i + n = n \pmod 4$.
+\end{proof}
+
+\begin{corollary}[Impossibility of $n \equiv 2 \pmod 4$ for $n \ge 6$; Lean \code{T1b}]\label{cor:t1b}
+If $a$ is a Barker sequence of length $n \equiv 2 \pmod 4$, then $n = 2$.
+\end{corollary}
+
+\begin{proof}
+Suppose $n \ge 6$ and $n \equiv 2 \pmod 4$. Both $n - 2$ and $2$ are even, so $\Ccorr_2(a)$ and
+$\Ccorr_{n-2}(a)$ are sums of an even number of $\pm 1$ terms, hence even integers. Since
+$|\Ccorr_2(a)| \le 1$ and $|\Ccorr_{n-2}(a)| \le 1$, we must have $\Ccorr_2(a) = \Ccorr_{n-2}(a) = 0$.
+By Theorem~\ref{thm:t1a}, $0 = \Ccorr_2(a) + \Ccorr_{n-2}(a) \equiv n \equiv 2 \pmod 4$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Even Barker $\Rightarrow$ Integer Circulant Hadamard; Lean \code{T1c}]\label{thm:t1c}
+If $a$ is an even-length Barker sequence of length $n > 2$, then $4 \mid n$ and $a$ is an integer
+circulant Hadamard generator ($M^\top M = n I_n$).
+\end{theorem}
+
+\begin{proof}
+Since $n$ is even and $n > 2$, Corollary~\ref{cor:t1b} rules out $n \equiv 2 \pmod 4$, giving $4 \mid n$.
+For any $0 < u < n$, $|\Ccorr_u(a)| \le 1$ and $|\Ccorr_{n-u}(a)| \le 1$ imply
+$|\Rcorr_u(a)| = |\Ccorr_u(a) + \Ccorr_{n-u}(a)| \le 2$, while Theorem~\ref{thm:t1a} gives
+$4 \mid \Rcorr_u(a)$; hence $\Rcorr_u(a) = 0$. Reindexing the column inner product
+$\sum_{r=0}^{n-1} M_{r,i} M_{r,j}$ via $k = (i - r) \bmod n$ shows that
+$(M^\top M)_{i,j} = \Rcorr_{(j-i)\bmod n}(a)$, which equals $n$ when $i = j$ and $0$ when $i \ne j$.
+\end{proof}
+
+\begin{theorem}[Perfect-Square Law; Lean \code{T1d}]\label{thm:t1d}
+Every integer circulant Hadamard generator $a \in \{+1,-1\}^n$ satisfies
+\[
+  \Bigl(\sum_{i=0}^{n-1} a_i\Bigr)^2 = n.
+\]
+In particular, every even Barker length $n > 2$ has the form $n = 4u^2$ for an integer $u \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Summing $\Rcorr_u(a)$ over $u = 0,\dots,n-1$ and interchanging the double sum gives
+$\sum_{u=0}^{n-1} \Rcorr_u(a) = (\sum_{i=0}^{n-1} a_i)^2$. For a circulant Hadamard generator,
+$\Rcorr_0(a) = n$ and $\Rcorr_u(a) = 0$ for $1 \le u < n$, yielding $(\sum_i a_i)^2 = n$.
+\end{proof}
+
+\section{Pillar 2: Complete Odd-Length Barker Classification}
+
+The second pillar mechanizes the Turyn--Storer~\cite{TurynStorer1961} symmetry laws
+(\code{OddSymmetry.lean}) and the Schmidt--Willms~\cite{SchmidtWillms2016} run-length classification
+(\code{OddClassification.lean}). Throughout this section, $n = 2m + 1$ is odd.
+
+\begin{proposition}[Exact Odd Autocorrelations; Lean \code{T2a}]\label{prop:t2a}
+Let $a$ be a Barker sequence of odd length $n = 2m + 1$. For every $1 \le u < n$,
+\[
+  \Ccorr_u(a) = \begin{cases}
+    0 & \text{if } u \text{ is odd}, \\
+    (-1)^m & \text{if } u \text{ is even}.
+  \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+If $u$ is odd, then $n - u$ is even, so $\Ccorr_u(a)$ is an even integer with $|\Ccorr_u(a)| \le 1$, hence $0$.
+If $u$ is even, then $n - u$ is odd, so $\Ccorr_{n-u}(a) = 0$, while $\Ccorr_u(a) \in \{-1, +1\}$.
+By Theorem~\ref{thm:t1a}, $\Ccorr_u(a) = \Rcorr_u(a) \equiv 2m + 1 \pmod 4$, which uniquely selects $(-1)^m$.
+\end{proof}
+
+\begin{theorem}[Turyn--Storer Skew-Symmetry; Lean \code{T2b}]\label{thm:t2b}
+For every Barker sequence $a$ of odd length $n = 2m + 1$ and every $0 \le k < n$,
+\[
+  a_k a_{n-1-k} = (-1)^{m+k}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $P_u := \prod_{i=0}^{n-1-u} a_i a_{i+u}$ for $0 \le u < n$. If $t$ is the number of $-1$ terms in
+$\Ccorr_u(a)$, then $\Ccorr_u(a) = (n-u) - 2t$ and $P_u = (-1)^t$. Using Proposition~\ref{prop:t2a},
+evaluating $t \bmod 2$ yields $P_u = (-1)^{\lfloor (n-u)/2 \rfloor}$ for odd $u$ and
+$P_u = (-1)^{(n - u - (-1)^m)/2}$ for even $u$. Telescoping the overlap between $P_u$ and $P_{u+1}$ gives
+$P_u P_{u+1} = a_{n-1-u} a_u$ (using $a_j^2 = 1$), and simplifying the exponent parity produces
+$a_u a_{n-1-u} = (-1)^{m+u}$ for $u < n-1$; the boundary case $u = n-1$ follows by symmetry from $u = 0$.
+\end{proof}
+
+\begin{theorem}[Turyn--Storer Doubling Law; Lean \code{T2c}]\label{thm:t2c}
+For every Barker sequence $a$ of odd length $n = 2m + 1$ and every $k \ge 1$ with $2k + 2 < n$,
+\[
+  a_{k-1} a_k = a_{2k-1} a_{2k}.
+\]
+\end{theorem}
+
+\begin{proof}
+For any even $u$ with $2 \le u < n$, substituting $a_{i + (n-u+1)} = (-1)^{m + u - 2 - i} a_{u - 2 - i}$
+(Theorem~\ref{thm:t2b}) into $\Ccorr_{n-u+1}(a) = (-1)^m$ yields the \emph{folded autocorrelation identity}
+\[
+  \sum_{j=0}^{u-2} (-1)^j a_j a_{u-2-j} = 1.
+\]
+Setting $u = 2r$ ($1 \le r$, $2r < n$), symmetry of the summand under $j \mapsto 2r - 2 - j$ splits the sum
+into the central term $(-1)^{r-1} a_{r-1}^2 = (-1)^{r-1}$ plus twice the half-sum
+$S_r := \sum_{j=0}^{r-2} (-1)^j a_j a_{2r-2-j}$. Thus $2 S_r + (-1)^{r-1} = 1$, forcing
+$S_r = 0$ when $r$ is odd and $S_r = 1$ when $r$ is even.
+In both parities, counting the $-1$ terms of $S_r$ shows
+$\prod_{j=0}^{r-2} (-1)^j a_j a_{2r-2-j} = (-1)^{\lfloor (r-1)/2 \rfloor}$.
+Because $\prod_{j=0}^{r-2} (-1)^j = (-1)^{(r-1)(r-2)/2} = (-1)^{\lfloor (r-1)/2 \rfloor}$ as well,
+the sign factors cancel identically, leaving
+\[
+  \prod_{j=0}^{r-2} a_j a_{2r-2-j} = 1, \qquad \text{hence} \qquad \prod_{j=0}^{2r-2} a_j = a_{r-1}
+\]
+after multiplying both sides by $a_{r-1}$ (Lean \code{odd\_prefix\_prod}).
+Applying this prefix-product law at $r = k$ and $r = k + 1$ and multiplying the two equations yields
+$a_{k-1} a_k = a_{2k-1} a_{2k}$.
+\end{proof}
+
+\subsection*{Run Decomposition and Constructive Mechanization of Schmidt--Willms}
+By applying global negation $a_i \mapsto -a_i$ and alternating sign flip $a_i \mapsto (-1)^i a_i$
+(both proved Barker-preserving in \code{OddSymmetry.lean}), any Barker sequence of length $n > 5$
+may be normalized so that $a_0 = a_1 = +1$.
+We define the run endpoints $0 = s_0 < s_1 < s_2 < \dots < s_r = n$ via a computable scanner
+\code{runEnd a j}, so that $a_k = (-1)^j$ on $[s_j, s_{j+1})$.
+From adjacent skew-symmetry $a_i a_{i+1} = - a_{n-2-i} a_{n-1-i}$ (\code{odd\_adj\_skew}) and
+Theorem~\ref{thm:t2c}, one proves $s_1 \ge 3$, $s_1$ odd, $2 s_1 - 1 \le n$, and that the last run
+has length $1$ ($a_{n-2} \ne a_{n-1}$); consequently $s_1$ cannot divide both $n-1$ and $n$, so a
+smallest index $e \ge 2$ with $s_1 \nmid s_e$ exists (found computably by \code{firstNonDivRun}).
+
+\begin{lemma}[Run Lower Bound; Schmidt--Willms Lemma~3, Lean \code{T2d}]\label{lem:t2d}
+For a normalized odd Barker sequence of length $n > 5$ and $e$ the first run index with $s_1 \nmid s_e$,
+\[
+  2 s_e - 3 \le n, \qquad s_e < n, \qquad \text{and } s_e \text{ is odd.}
+\]
+\end{lemma}
+
+\begin{proof}
+Our Lean proof replaces prose overlap arguments with two elementary counting lemmas on sign changes
+$a_i \ne a_{i+1}$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Involution half-count} (\code{changeCount\_symmetric\_eq\_half}): On any interval
+    $[\ell, \ell + 2k)$ symmetric about $(n-2)/2$ (i.e., $2\ell + 2k = n - 1$), adjacent skew-symmetry
+    pairs $\ell + j$ with $n - 2 - (\ell + j)$ so that exactly one of each pair is a sign change;
+    thus the sign-change count is identically $k$.
+  \item \emph{$3$-spacing bound} (\code{changeCount\_spaced\_bound}): On $[0, s_e - 1)$, every sign change
+    occurs at $s_t - 1$ with $t < e$, hence $s_1 \mid (i + 1)$; because $s_1 \ge 3$, distinct sign changes
+    are at distance $\ge 3$, forcing $3 \cdot \mathrm{changeCount}(a, \ell, L) \le L + 2$.
+\end{enumerate}
+If $2 s_e - 3 > n$, then $2 s_e \ge n + 5$ (since $n$ is odd), so setting $\ell = n - s_e$ and
+$2k = 2 s_e - n - 1$ gives $k \ge 2$ and $[\ell, \ell + 2k) \subseteq [0, s_e - 1)$.
+Combining (1) and (2) gives $3k \le 2k + 2$, forcing $k = 2$ ($L = 4$). The symmetric pairs
+$(\ell, \ell + 3)$ and $(\ell + 1, \ell + 2)$ then force two sign changes at distance $\le 2$,
+contradicting $3$-spacing. Thus $2 s_e - 3 \le n$ and $s_e < n$. Finally, if $s_e = 2r$ were even,
+Theorem~\ref{thm:t2c} at $k = r$ would give $a_{r-1} a_r = a_{2r-1} a_{2r} = -1$, making $r = s_t$
+for some $t < e$, so $s_1 \mid r$ and $s_1 \mid 2r = s_e$, contradiction.
+\end{proof}
+
+\begin{lemma}[Run Upper Bound; Schmidt--Willms Lemma~4, Lean \code{T2e}]\label{lem:t2e}
+Under the hypotheses of Lemma~\ref{lem:t2d}, $n \le s_1 + s_e + 1$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $n > v + 1$, where $v := s_1 + s_e$ is even; since $n$ is odd,
+$n \ge v + 3$. Applying the folded autocorrelation identity at $u = v$ and $u = v + 2$ and subtracting
+gives
+\begin{equation}\label{eq:diff-zero}
+  \sum_{k=0}^{v-2} (-1)^k a_k (a_{v-2-k} - a_{v-k}) + a_{v-1} - a_v = 0.
+\end{equation}
+On the tail $k \in [s_e, v - 2]$, both $v - 2 - k$ and $v - k$ lie in the initial $+1$ run $[0, s_1)$
+except at $k = s_e$, where $v - 2 - s_e = s_1 - 2 < s_1$ ($+1$) and $v - s_e = s_1$ ($-1$), so the
+tail sum evaluates to $-2(-1)^e$.
+On each run $[s_q, s_{q+1})$ for $0 \le q < e$, $a_k = (-1)^q$ is constant, and the exact telescoping
+potential $H(v,k) := (-1)^k (a_{v-k} - a_{v-1-k})$ satisfies
+$H(v, k+1) - H(v, k) = (-1)^k (a_{v-2-k} - a_{v-k})$.
+Moreover, $H(v, 0) = a_v - a_{v-1}$, $H(v, s_1) = -2(-1)^e$, $H(v, s_e) = 2$, and for every
+$2 \le j < e$ we have $H(v, s_j) = 0$ because $v - s_j \in (0, s_e)$ cannot be divisible by $s_1$
+(otherwise $s_1 \mid s_e$). Inducting on $r = 1,\dots,e$ evaluates the $[0, s_e)$ prefix sum as
+$-6(-1)^e - (a_v - a_{v-1})$. Substituting into~\eqref{eq:diff-zero} gives
+$-8(-1)^e + 2(a_{v-1} - a_v) = 0$, impossible since $|2(a_{v-1} - a_v)| \le 4 < 8$.
+\end{proof}
+
+\begin{theorem}[Odd-Length Barker Classification; Lean \code{T2f}]\label{thm:t2f}
+Every odd-length Barker sequence has length $n \in \{1, 3, 5, 7, 11, 13\}$, and hence $n \le 13$.
+\end{theorem}
+
+\begin{proof}
+For $n \le 5$, $n \in \{1,3,5\}$. For $n > 5$, normalize $a_0 = a_1 = 1$. Combining
+Lemmas~\ref{lem:t2d} and~\ref{lem:t2e} gives $2 s_e - 3 \le n \le s_1 + s_e + 1$, hence
+$s_1 < s_e \le s_1 + 4$ with both odd, so $s_e \in \{s_1 + 2, s_1 + 4\}$.
+\begin{itemize}
+  \item If $e \ge 3$, then $s_1 \mid s_2$ with $s_1 < s_2 < s_e \le s_1 + 4$ forces $2 s_1 \le s_2 < s_1 + 4$,
+    uniquely pinning $s_1 = 3$, $s_2 = 6$, $s_e = 7$, and $n = 11$.
+  \item If $e = 2$ and $s_2 = s_1 + 4$, then $n = 2 s_1 + 5$; adjacent skew-symmetry at $i = s_1 + 2$
+    yields $a_{s_1+2} a_{s_1+3} = - a_{s_1+1} a_{s_1+2}$, impossible since all three lie in run~$1$ ($-1$).
+  \item If $e = 2$ and $s_2 = s_1 + 2$, then $n \in \{2 s_1 + 1, 2 s_1 + 3\}$. Theorem~\ref{thm:t2c} at
+    $k = s_1 - 1$ gives $a_{2s_1 - 3} a_{2s_1 - 2} = 1$. For $n = 2s_1 + 1$, adjacent skew-symmetry at $i = 2$
+    forces $a_2 a_3 = -1$, so $s_1 = 3$ and $n = 7$. For $n = 2s_1 + 3$, adjacent skew-symmetry at $i = 4$
+    forces $a_4 a_5 = -1$, so $s_1 \in \{3, 5\}$ ($n \in \{9, 13\}$); the case $n = 9$ ($s_1 = 3, s_2 = 5$)
+    gives $a_2 = 1, a_3 = -1, a_5 = 1$, skew-symmetry at $k=2$ forces $a_6 = 1$, and doubling at $k = 3$
+    yields $a_2 a_3 = a_5 a_6$, i.e., $-1 = 1$, contradiction. Thus $n = 13$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Pillar 3: Kernel-Checked Reduction, Witnesses, and Sharpness}
+
+Combining Pillars~1 and~2 in \code{Reduction.lean} and \code{FormalConjecturesBridge.lean} gives our
+sovereign reduction and statement bridge.
+
+\begin{theorem}[Reduction to Ryser's Circulant Hadamard Conjecture; Lean \code{T3a}, \code{T3d}]\label{thm:t3a}
+Let $H_{\mathrm{CH}}$ denote the proposition that every integer circulant Hadamard generator has length
+$n \le 4$. Then
+\[
+  H_{\mathrm{CH}} \implies \forall a \in \Z^*, \; \mathrm{UpstreamIsBarkerSequence}(a) \implies |a| \le 13.
+\]
+\end{theorem}
+
+\begin{theorem}[Unconditional Length Filter for $n > 13$; Lean \code{T3b}]\label{thm:t3b}
+Without assuming $H_{\mathrm{CH}}$, every Barker sequence $a$ of length $n > 13$ satisfies
+$4 \mid n$, $n \ge 16$, $a$ is an integer circulant Hadamard generator, and $n = (\sum_i a_i)^2$.
+\end{theorem}
+
+\subsection*{Non-Vacuity, Independent Computational Oracle, and Adversarial Sharpness}
+To prevent vacuous hypotheses or specification drift, \code{WitnessesAndAdversarial.lean} formally
+certifies (via a verified boolean checker discharged by \code{decide}):
+\begin{itemize}
+  \item All eight known Barker lengths $n \in \{1,2,3,4,5,7,11,13\}$ satisfy \code{IsBarkerSequence}
+    (and $n \in \{4,13\}$ satisfy \code{UpstreamIsBarkerSequence}); $n \in \{1,4\}$ satisfy
+    \code{IsIntCirculantHadamard}.
+  \item Refutation of the constant sequence: $\neg \mathrm{IsBarkerSequence}([1,1,1,1])$ (matching
+    upstream \code{not\_isBarkerSequence\_constant\_four}), plus direct non-existence of Barker sequences
+    for $n \in \{6, 9, 10, 14, 15\}$.
+  \item \textbf{Sharpness of the $|\Ccorr_k| \le 1$ threshold} (\code{relaxing\_bound\_to\_two\_admits\_length\_15}):
+    the length-$15$ sequence
+    \[
+      (1,-1,-1,1,-1,1,-1,-1,1,1,-1,-1,-1,-1,-1)
+    \]
+    satisfies $\max_{1 \le k < 15} |\Ccorr_k| = 2$, demonstrating that weakening the Barker bound by even $1$
+    immediately admits odd lengths strictly greater than $13$.
+\end{itemize}
+An independent exact-integer Python oracle (\code{scripts\slash barker\_oracle.py}) exhaustively scans all
+$2^{n-1}$ sign-normalized sequences for $1 \le n \le 16$, confirming exact Barker sequence counts
+$2, 4, 4, 8, 4, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0$ (total $22$ odd Barker sequences satisfying
+Proposition~\ref{prop:t2a} and Theorems~\ref{thm:t2b}--\ref{thm:t2c}, with valid lengths
+$\{1, 2, 3, 4, 5, 7, 11, 13\}$), backed by \code{pytest} and Hypothesis property tests.
+
+\section{Formal Verification Architecture and Six-Kernel Audit}
+
+All Lean~4.35.0 modules compile with \code{autoImplicit = false}, \code{relaxedAutoImplicit = false},
+\code{linter.unusedVariables = true}, and \code{linter.deprecated = true}, with zero external packages.
+Table~\ref{tab:theorems} summarizes the 15 Palomar Comparator targets (\code{PalomarChallenge.lean} vs.\
+\code{PalomarSolution.lean}).
+
+\begin{table}[ht]
+\centering
+\caption{Kernel-checked theorem inventory in \code{barker-hadamard-frontier} (Lean~4.35.0).}\label{tab:theorems}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+ID & Declaration (\code{BarkerFrontier.Palomar.*}) & Axioms & Epistemic Status \\
+\midrule
+\code{T1a} & \code{prove\_t1a} (Periodic mod-$4$ law) & $\mathsf{P}, \mathsf{Q}$ & Unconditional \\
+\code{T1b} & \code{prove\_t1b} ($n \equiv 2 \pmod 4 \Rightarrow n=2$) & $\mathsf{P}, \mathsf{Q}$ & Unconditional \\
+\code{T1c} & \code{prove\_t1c} (Even $n>2 \Rightarrow$ Circ.\ Hadamard) & $\mathsf{P}, \mathsf{Q}$ & Unconditional \\
+\code{T1d} & \code{prove\_t1d} ($(\sum a_i)^2 = n$) & $\mathsf{P}, \mathsf{Q}$ & Unconditional \\
+\code{T2a} & \code{prove\_t2a} (Exact odd autocorrelations) & $\mathsf{P}, \mathsf{Q}$ & Unconditional \\
+\code{T2b} & \code{prove\_t2b} (Turyn--Storer skew-symmetry) & $\mathsf{P}, \mathsf{Q}$ & Unconditional \\
+\code{T2c} & \code{prove\_t2c} (Turyn--Storer doubling law) & $\mathsf{P}, \mathsf{Q}$ & Unconditional \\
+\code{T2d} & \code{prove\_t2d} (Run lower bound $2 s_e - 3 \le n$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Unconditional \\
+\code{T2e} & \code{prove\_t2e} (Run upper bound $n \le s_1 + s_e + 1$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Unconditional \\
+\code{T2f} & \code{prove\_t2f} (Odd classification $\{1,3,5,7,11,13\}$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Unconditional \\
+\code{T3a} & \code{prove\_t3a} ($H_{\mathrm{CH}} \Rightarrow$ Barker Conjecture) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Conditional reduction \\
+\code{T3b} & \code{prove\_t3b} (Unconditional $n>13$ filter) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Unconditional \\
+\code{T3c} & \code{prove\_t3c} (Upstream statement equivalence) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Unconditional \\
+\code{T3d} & \code{prove\_t3d} ($H_{\mathrm{CH}} \Rightarrow$ Upstream Barker) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Conditional reduction \\
+\code{ALL} & \code{prove\_all\_barker\_theorems} & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Combined package \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Axiom legend: $\mathsf{P} = \code{propext}$, $\mathsf{Q} = \code{Quot.sound}$, $\mathsf{C} = \code{Classical.choice}$.}
+\end{table}
+
+\section{Limitations, AI-Assistance Disclosure, and Reproducibility}
+
+\begin{itemize}
+  \item \textbf{Limitations.} This repository does not prove $H_{\mathrm{CH}}$ (Ryser's Circulant Hadamard
+    Conjecture) and does not import external proofs of $H_{\mathrm{CH}}$; consequently, even Barker lengths
+    $n = 4u^2 \ge 16$ are filtered structurally (\code{T1c}, \code{T1d}, \code{T3b}) rather than eliminated
+    unconditionally inside our kernel. The exact upstream Mathlib type \code{Matrix.circulant v} over
+    $\mathbb{R}$ is matched via exact integer embedding $\Z \hookrightarrow \mathbb{R}$ rather than by
+    importing Mathlib's real-matrix library.
+  \item \textbf{AI-Assistance Disclosure.} AI coding and proof-engineering assistance was used during Lean~4
+    formalization, test authoring, and manuscript drafting. All mathematical claims were independently
+    checked by six Lean~4.35.0 proof kernels, an independent exact-integer Python oracle, and verbatim
+    statement-fidelity review by the author.
+  \item \textbf{Reproducibility.} Every Lean source file, axiom audit (\code{results\slash lean\_axioms.txt}),
+    six-kernel script (\code{verify\_lean\_six\_kernels.sh}), Python oracle, and SHA-256 manifest
+    (\code{CHECKSUMS.sha256}) is packaged in the \code{barker-hadamard-frontier} repository.
+\end{itemize}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

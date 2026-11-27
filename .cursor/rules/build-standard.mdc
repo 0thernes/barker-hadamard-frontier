@@ -1,0 +1,5 @@
+---
+description: Build Standard v1.2.0 and verification rules for barker-hadamard-frontier
+alwaysApply: true
+---
+Follow `AGENTS.md`: zero-Mathlib Lean 4.35.0 (`defaultTargets` 0-sorry, 0-custom-axiom), verbatim `#print axioms` parity between `results/lean_axioms.txt` and `README.md`, 6-kernel verification, independent Python exact-integer oracle + Hypothesis tests, honest epistemic framing (never claim unconditional proof of `H_CirculantHadamard`), and author affiliation `Independent Researcher, Spokane, WA, USA`.
