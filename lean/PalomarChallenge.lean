@@ -9,7 +9,8 @@ public import Challenge
 
 Statement-only challenge module for `lake comparator --config comparator.json --paranoid`.
 Every `sorry` below is intentional and matched against the completely sorry-free
-`PalomarSolution.lean` across all 6 independent Lean 4.35.0 kernels.
+`PalomarSolution.lean` across all 6 independent Lean 4.35.0 kernels (19 targets,
+strictly `[propext, Quot.sound]`, zero `Classical.choice`).
 Excluded from `defaultTargets` so `lake build` and `lake check --paranoid` never touch `sorry`.
 -/
 
@@ -23,6 +24,8 @@ public theorem prove_t1c : T1cStmt := by sorry
 public theorem prove_t1d : T1dStmt := by sorry
 public theorem prove_t1e : T1eStmt := by sorry
 public theorem prove_t1f : T1fStmt := by sorry
+public theorem prove_t1g : T1gStmt := by sorry
+public theorem prove_t1h : T1hStmt := by sorry
 public theorem prove_t2a : T2aStmt := by sorry
 public theorem prove_t2b : T2bStmt := by sorry
 public theorem prove_t2c : T2cStmt := by sorry

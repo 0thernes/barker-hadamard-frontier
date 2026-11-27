@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Palomar Registry formalization metadata (placed inside lean/ and mirrored at repo root)
-title: "Zero-Mathlib Lean 4.35.0 Formalization of the Odd-Length Barker Classification and Kernel-Checked Reduction to Ryser's Circulant Hadamard Conjecture"
+title: "Zero-Mathlib, Zero-Classical.choice Lean 4.35.0 Six-Kernel Formalization of the Odd-Length Barker Classification, Order-16 Circulant Hadamard Impossibility, and Reduction to Ryser's Conjecture"
 version: "1.0.0"
 authors:
   - name: "Alexander Stephen Donahue"
@@ -14,15 +14,10 @@ mathlib_dependency: "none"
 challenge_module: "PalomarChallenge"
 solution_module: "PalomarSolution"
 comparator_config: "comparator.json"
-palomar_targets: 17
-audited_declarations: 32
-permitted_axioms: ["propext", "Classical.choice", "Quot.sound"]
-zero_choice_subset:
-  - "T1a..T1f (all 6 even-length & Circulant Hadamard theorems)"
-  - "T2a..T2c (all 3 odd-length symmetry & doubling theorems)"
-  - "T3c (upstream statement equivalence)"
-  - "NonVacuity.* (all 5 non-vacuity witness theorems)"
-  - "AdversarialTests.not_barker_constant_four, not_all_barker_le_12, not_all_circulant_hadamard_le_3, no_barker_of_length_6, no_barker_of_length_8, no_barker_of_length_12, no_barker_of_length_20"
+palomar_targets: 19
+audited_declarations: 40
+permitted_axioms: ["propext", "Quot.sound"]
+zero_choice_status: "100% of all 40 audited declarations (all 19 Palomar targets, 7 non-vacuity witnesses, and 14 adversarial/sharpness theorems) use strictly [propext, Quot.sound] with ZERO Classical.choice."
 upstream_sources:
   - repo: "https://github.com/google-deepmind/formal-conjectures"
     commit: "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
@@ -33,5 +28,5 @@ automation:
   ai_assistance: "AI coding and proof-engineering assistance (Antigravity / Gemini) used for Lean proof drafting, multi-language verifier implementation, and manuscript formatting."
   human_role: "Problem selection, mathematical direction, statement-fidelity verification, epistemic scoping, and acceptance."
   kernels_verified: ["lean", "leanchecker --fresh", "leanchecker-paranoid", "con-leche --verified", "con-ron --verified", "nanoda_bin"]
-limitations: "Does not unconditionally prove Ryser's Circulant Hadamard Conjecture (H_CirculantHadamard) or eliminate even Barker lengths n = 4 u^2 >= 16 without H_CirculantHadamard; external real-matrix Circulant Hadamard preprints are not imported."
+limitations: "Does not unconditionally prove Ryser's Circulant Hadamard Conjecture (H_CirculantHadamard) or eliminate even Barker lengths n = 4 u^2 >= 36 (u >= 3) without H_CirculantHadamard; external real-matrix Circulant Hadamard preprints are not imported."
 review_status: "Preprint; not peer reviewed"

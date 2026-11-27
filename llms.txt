@@ -1,9 +1,9 @@
 # barker-hadamard-frontier
 
-> Zero-Mathlib Lean 4.35.0 six-kernel formalization of the odd-length Barker classification (n in {1,3,5,7,11,13}), even-length Circulant Hadamard & Turyn 2-coset balance laws, and kernel-checked reduction to Ryser's Circulant Hadamard Conjecture, backed by safe Rust, strict ISO C11, exact Python, and cryptographic RFC 3161 + Bitcoin OpenTimestamps provenance. Not peer reviewed.
+> Zero-Mathlib, zero-Classical.choice Lean 4.35.0 six-kernel formalization (40/40 audited declarations strictly on [propext, Quot.sound]) of the odd-length Barker classification (n in {1,3,5,7,11,13}), even-length Circulant Hadamard & quotient-folding laws, algebraic order-16 exclusion (pushing the unconditional Barker filter to n = 4u^2 >= 36), and kernel-checked reduction to Ryser's Circulant Hadamard Conjecture, backed by safe Rust, strict ISO C11, exact Python, and cryptographic RFC 3161 + Bitcoin OpenTimestamps provenance. Not peer reviewed.
 
 ## Core Documentation
-- [README](README.md): Overview, badge ribbon, quickstart, 17 Palomar targets, and verbatim 32-declaration Lean axiom audit.
+- [README](README.md): Overview, badge ribbon, quickstart, 19 Palomar targets, and verbatim 40-declaration zero-choice Lean axiom audit.
 - [AGENTS](AGENTS.md): Canonical engineering and epistemic boundary rules for human and AI contributors.
 - [CLAIMS](CLAIMS.md): Numbered epistemic ledger separating unconditional Lean theorems, exact computations, conditional reductions, and falsification criteria.
 - [LIMITATIONS](LIMITATIONS.md): Explicit scope boundaries, zero-Mathlib embedding notes, and literal-vs-metaphor policy.
@@ -11,15 +11,15 @@
 
 ## Formal Proofs & Verification
 - [Lean Statement Fidelity](lean/STATEMENT_FIDELITY.md): Line-by-line correspondence with google-deepmind/formal-conjectures commit 9097e2f90e66.
-- [Palomar Comparator Contract](lean/comparator.json): 17 formally checked target theorems and permitted axioms.
-- [Verbatim Axiom Audit](results/lean_axioms.txt): Live `#print axioms` output for 32 declarations.
+- [Palomar Comparator Contract](lean/comparator.json): 19 formally checked target theorems permitted strictly on [propext, Quot.sound].
+- [Verbatim Axiom Audit](results/lean_axioms.txt): Live `#print axioms` output for 40 declarations (100% zero Classical.choice).
 - [Architecture](docs/architecture.md): Module graph, 6-kernel TCB, and 4-language differential design.
 - [Verification & Threat Model](docs/verification.md): Six-kernel replay, tamper tests, mutation testing, and RFC 3161/OTS provenance.
-- [Adversarial Red-Team Review](docs/reviews/adversarial-red-team-review.md): Complete 10-pass Playbook v1.3 audit log.
+- [Adversarial Red-Team Review](docs/reviews/adversarial-red-team-review.md): Complete 10-pass Playbook v1.3 + Round 2 deep audit log.
 
 ## Manuscript & Data
 - [AMS-LaTeX Source](paper/main.tex): Publication manuscript (0 Tectonic warnings, 4 Okabe-Ito vector figures).
-- [Verified Bibliography](paper/references.bib): 9 primary references (100% live Crossref/arXiv verified, 0 retractions).
-- [Frozen PDF](dist/Donahue_2026_barker_hadamard_frontier.pdf): Compiled manuscript.
+- [Verified Bibliography](paper/references.bib): 9 primary references (100% live Crossref/arXiv verified, clickable DOIs/arXiv IDs, 0 retractions).
+- [Frozen PDF](dist/Donahue_2026_barker_hadamard_frontier.pdf): Compiled manuscript (visually verified page by page).
 - [Clean-Room arXiv Source](dist/arxiv_submission.tar.gz): Standalone deterministic arXiv submission tarball.
 - [Data Manifest](data/MANIFEST.sha256): SHA-256 manifest anchored by DigiCert RFC 3161 (.tsr) and 3-calendar Bitcoin OTS (.ots).

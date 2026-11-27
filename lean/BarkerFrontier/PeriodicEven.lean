@@ -637,4 +637,708 @@ theorem circulant_hadamard_coset_balance {a : List Int} (h : IsIntCirculantHadam
   rw [hexp2] at halt_sq
   exact ⟨halt_sq_orig, by omega, by omega⟩
 
+/-! ### General `d`-Coset Quotient Folding (`T1g`) and Algebraic Impossibility of Order `16` (`T1h`) -/
+
+/-- `r`-th coset sum modulo `d`: `c_r(a, d) = ∑_{q=0}^{n/d - 1} a[q * d + r]`. -/
+def cosetSum (a : List Int) (d r : Nat) : Int :=
+  sumRange (fun q => a.getD (q * d + r) 0) 0 (a.length / d)
+
+theorem circulant_hadamard_periodic_zero {a : List Int} (h : IsIntCirculantHadamard a)
+    {u : Nat} (hu0 : 0 < u) (hult : u < a.length) :
+    periodicAutocorrelation a u = 0 := by
+  have hgram := circulant_gram_eq_periodic a (i := 0) (j := u) (by omega) hult
+  have hmod : (u + a.length - 0) % a.length = u := by
+    have : u + a.length - 0 = u + a.length := by omega
+    rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hult]
+  rw [hmod] at hgram
+  have hne : (0 : Nat) ≠ u := by omega
+  rw [← hgram, h.2 0 u (by omega) hult]
+  simp [hne]
+
+theorem sumRange_cyclic_shift_fn (f : Nat → Int) (m shift : Nat) (hshift : shift ≤ m) :
+    sumRange (fun t => f ((t + shift) % m)) 0 m = sumRange f 0 m := by
+  have hsplit : m - shift + shift = m := by omega
+  have hL := sumRange_add_split (fun t => f ((t + shift) % m)) 0 (m - shift) shift
+  rw [hsplit] at hL
+  rw [hL]
+  have h1 :
+      sumRange (fun t => f ((t + shift) % m)) 0 (m - shift) =
+        sumRange f shift (m - shift) := by
+    have hs := sumRange_shift f 0 shift (m - shift)
+    simp only [Nat.zero_add] at hs
+    rw [← hs]
+    apply sumRange_congr
+    intro i hi
+    simp only [Nat.zero_add]
+    rw [Nat.mod_eq_of_lt (by omega)]
+  have h2 :
+      sumRange (fun t => f ((t + shift) % m)) (0 + (m - shift)) shift =
+        sumRange f 0 shift := by
+    simp only [Nat.zero_add]
+    have hs := sumRange_shift (fun t => f ((t + shift) % m)) 0 (m - shift) shift
+    simp only [Nat.zero_add] at hs
+    rw [← hs]
+    apply sumRange_congr
+    intro j hj
+    simp only [Nat.zero_add]
+    have heq : j + (m - shift) + shift = j + m := by omega
+    rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+  rw [h1, h2]
+  have hsplit2 : shift + (m - shift) = m := by omega
+  have hR := sumRange_add_split f 0 shift (m - shift)
+  rw [hsplit2] at hR
+  rw [hR]
+  simp only [Nat.zero_add]
+  omega
+
+theorem sumRange_mul_split (f : Nat → Int) (m d : Nat) :
+    sumRange f 0 (m * d) = sumRange (fun r => sumRange (fun p => f (p * d + r)) 0 m) 0 d := by
+  induction m with
+  | zero =>
+    simp only [Nat.zero_mul, sumRange]
+    rw [sumRange_const, Int.mul_zero]
+  | succ k ih =>
+    have hmul : (k + 1) * d = k * d + d := by rw [Nat.add_mul, Nat.one_mul]
+    rw [hmul]
+    have hsp := sumRange_add_split f 0 (k * d) d
+    rw [hsp, Nat.zero_add, ih]
+    have hshift := sumRange_shift f 0 (k * d) d
+    simp only [Nat.zero_add] at hshift
+    rw [← hshift]
+    have hcomm :
+        sumRange (fun i => f (i + k * d)) 0 d = sumRange (fun r => f (k * d + r)) 0 d := by
+      apply sumRange_congr
+      intro r _
+      simp only [Nat.zero_add]
+      rw [Nat.add_comm]
+    rw [hcomm, ← sumRange_add_fn]
+    apply sumRange_congr
+    intro r _
+    simp only [Nat.zero_add, sumRange]
+
+theorem mul_add_mod_mul {X m d rem : Nat} (hm : 0 < m) (hrem : rem < d) :
+    (X * d + rem) % (m * d) = (X % m) * d + rem := by
+  have hdm : m * (X / m) + X % m = X := Nat.div_add_mod X m
+  have h1 : X * d + rem = (m * d) * (X / m) + ((X % m) * d + rem) := by
+    have h2 : (m * (X / m) + X % m) * d + rem = (m * d) * (X / m) + ((X % m) * d + rem) := by
+      rw [Nat.add_mul, Nat.mul_right_comm m (X / m) d, Nat.add_assoc]
+    rw [hdm] at h2
+    exact h2
+  have hxm : X % m + 1 ≤ m := Nat.mod_lt X hm
+  have hle : (X % m + 1) * d ≤ m * d := Nat.mul_le_mul_right d hxm
+  rw [Nat.add_mul, Nat.one_mul] at hle
+  rw [h1, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+
+theorem quotient_corr_eq_periodic_sum (a : List Int) {d s : Nat} (hd : 0 < d)
+    (hdiv : a.length % d = 0) (_hs : s < d) :
+    sumRange (fun t => periodicAutocorrelation a (t * d + s)) 0 (a.length / d) =
+      sumRange (fun r => cosetSum a d r * cosetSum a d ((r + s) % d)) 0 d := by
+  let n := a.length
+  let m := n / d
+  have hmd : m * d = n := by
+    have hdm := Nat.div_add_mod n d
+    rw [hdiv, Nat.add_zero, Nat.mul_comm] at hdm
+    exact hdm
+  cases hm0 : m with
+  | zero =>
+    change sumRange (fun t => periodicAutocorrelation a (t * d + s)) 0 m = _
+    rw [hm0]
+    simp only [sumRange]
+    have hcos0 : ∀ r : Nat, cosetSum a d r = 0 := by
+      intro r
+      unfold cosetSum
+      change sumRange (fun q => a.getD (q * d + r) 0) 0 m = 0
+      rw [hm0]; rfl
+    have hz :
+        sumRange (fun r => cosetSum a d r * cosetSum a d ((r + s) % d)) 0 d =
+          sumRange (fun _ => (0 : Int)) 0 d := by
+      apply sumRange_congr
+      intro r _
+      simp only [Nat.zero_add, hcos0, Int.mul_zero]
+    rw [hz, sumRange_const, Int.mul_zero]
+  | succ m' =>
+    have hmpos : 0 < m := by omega
+    have hswap : ∀ k : Nat,
+        sumRange (fun t => sumRange (fun i => a.getD i 0 * a.getD ((i + (t * d + s)) % n) 0) 0 n) 0 k =
+          sumRange (fun i => a.getD i 0 *
+            sumRange (fun t => a.getD ((i + (t * d + s)) % n) 0) 0 k) 0 n := by
+      intro k
+      induction k with
+      | zero =>
+        simp only [sumRange, Int.mul_zero]
+        rw [sumRange_const, Int.mul_zero]
+      | succ j ih =>
+        simp only [sumRange]
+        rw [ih, ← sumRange_add_fn]
+        apply sumRange_congr
+        intro i _
+        rw [Int.mul_add]
+    unfold periodicAutocorrelation
+    change sumRange (fun t => sumRange (fun i => a.getD i 0 * a.getD ((i + (t * d + s)) % n) 0) 0 n) 0 m = _
+    rw [hswap m, ← hmd, sumRange_mul_split _ m d]
+    apply sumRange_congr
+    intro r hr
+    simp only [Nat.zero_add]
+    have hinner :
+        sumRange (fun p => a.getD (p * d + r) 0 *
+          sumRange (fun t => a.getD ((p * d + r + (t * d + s)) % (m * d)) 0) 0 m) 0 m =
+          sumRange (fun p => a.getD (p * d + r) 0 * cosetSum a d ((r + s) % d)) 0 m := by
+      apply sumRange_congr
+      intro p hp
+      simp only [Nat.zero_add]
+      congr 1
+      let qc := (r + s) / d
+      let rs := (r + s) % d
+      have hrs_lt : rs < d := Nat.mod_lt (r + s) hd
+      have hrs_eq : qc * d + rs = r + s := by
+        have hdm := Nat.div_add_mod (r + s) d
+        rw [Nat.mul_comm] at hdm
+        exact hdm
+      have hterm :
+          sumRange (fun t => a.getD ((p * d + r + (t * d + s)) % (m * d)) 0) 0 m =
+            sumRange (fun t => a.getD (((t + (p + qc) % m) % m) * d + rs) 0) 0 m := by
+        apply sumRange_congr
+        intro t _
+        simp only [Nat.zero_add]
+        have hsum_eq : p * d + r + (t * d + s) = (t + (p + qc)) * d + rs := by
+          have h1 : p * d + r + (t * d + s) = (p * d + t * d) + (r + s) := by omega
+          rw [h1, ← hrs_eq, Nat.add_mul, Nat.add_mul]
+          omega
+        rw [hsum_eq, mul_add_mod_mul hmpos hrs_lt]
+        have hmod2 : (t + (p + qc)) % m = (t + (p + qc) % m) % m := by
+          rw [Nat.add_mod t ((p + qc) % m), Nat.mod_mod, ← Nat.add_mod]
+        rw [hmod2]
+      rw [hterm]
+      have hsh_le : (p + qc) % m ≤ m := Nat.le_of_lt (Nat.mod_lt _ hmpos)
+      exact sumRange_cyclic_shift_fn (fun q => a.getD (q * d + rs) 0) m ((p + qc) % m) hsh_le
+    rw [hinner]
+    have hfactor : ∀ (f : Nat → Int) (c : Int) (len : Nat),
+        sumRange (fun p => f p * c) 0 len = sumRange f 0 len * c := by
+      intro f c len
+      induction len with
+      | zero => simp [sumRange]
+      | succ k ih => simp only [sumRange, ih, Int.add_mul]
+    exact hfactor (fun p => a.getD (p * d + r) 0) (cosetSum a d ((r + s) % d)) m
+
+/-- **Theorem T1g (`circulant_hadamard_quotient_folding`):**
+    For every integer Circulant Hadamard generator `a` of order `n` and every divisor
+    `d ∣ n` (`d > 0`), the `d`-coset folded sequence `c_r = ∑_{q=0}^{n/d-1} a[q*d + r]`
+    satisfies `∑_{r=0}^{d-1} c_r^2 = n` and `∑_{r=0}^{d-1} c_r c_{(r+s) mod d} = 0`
+    for every nontrivial shift `0 < s < d`. -/
+theorem circulant_hadamard_quotient_folding {a : List Int} (h : IsIntCirculantHadamard a)
+    {d : Nat} (hd : 0 < d) (hdiv : a.length % d = 0) :
+    sumRange (fun r => cosetSum a d r * cosetSum a d r) 0 d = (a.length : Int) ∧
+    ∀ s : Nat, 0 < s → s < d →
+      sumRange (fun r => cosetSum a d r * cosetSum a d ((r + s) % d)) 0 d = 0 := by
+  have hmd : (a.length / d) * d = a.length := by
+    have hdm := Nat.div_add_mod a.length d
+    rw [hdiv, Nat.add_zero, Nat.mul_comm] at hdm
+    exact hdm
+  constructor
+  · have hq0 := quotient_corr_eq_periodic_sum a hd hdiv (s := 0) hd
+    have hsimp :
+        sumRange (fun r => cosetSum a d r * cosetSum a d ((r + 0) % d)) 0 d =
+          sumRange (fun r => cosetSum a d r * cosetSum a d r) 0 d := by
+      apply sumRange_congr
+      intro r hr
+      simp only [Nat.zero_add, Nat.add_zero, Nat.mod_eq_of_lt hr]
+    rw [hsimp] at hq0
+    rw [← hq0]
+    cases hm : a.length / d with
+    | zero =>
+      have hn0 : a.length = 0 := by rw [← hmd, hm, Nat.zero_mul]
+      rw [hn0]; simp [sumRange]
+    | succ m' =>
+      rw [sumRange_succ_left]
+      have h0 : periodicAutocorrelation a (0 * d + 0) = (a.length : Int) := by
+        simp only [Nat.zero_mul, Nat.add_zero]
+        exact periodic_zero_eq_length h.1
+      have hrest : sumRange (fun t => periodicAutocorrelation a (t * d + 0)) 1 m' = 0 := by
+        have hz :
+            sumRange (fun t => periodicAutocorrelation a (t * d + 0)) 1 m' =
+              sumRange (fun _ => (0 : Int)) 1 m' := by
+          apply sumRange_congr
+          intro k hk
+          have hpos : 0 < (1 + k) * d + 0 := by
+            have h1 : 1 * d ≤ (1 + k) * d := Nat.mul_le_mul_right d (by omega)
+            rw [Nat.one_mul] at h1; omega
+          have hlt : (1 + k) * d + 0 < a.length := by
+            have h1 : (1 + k + 1) * d ≤ (m' + 1) * d := Nat.mul_le_mul_right d (by omega)
+            rw [← hm, hmd, Nat.add_mul, Nat.one_mul] at h1
+            omega
+          exact circulant_hadamard_periodic_zero h hpos hlt
+        rw [hz, sumRange_const, Int.mul_zero]
+      rw [h0, hrest, Int.add_zero]
+  · intro s hs0 hslt
+    have hqs := quotient_corr_eq_periodic_sum a hd hdiv hslt
+    rw [← hqs]
+    have hz :
+        sumRange (fun t => periodicAutocorrelation a (t * d + s)) 0 (a.length / d) =
+          sumRange (fun _ => (0 : Int)) 0 (a.length / d) := by
+      apply sumRange_congr
+      intro t ht
+      simp only [Nat.zero_add]
+      have hlt : t * d + s < a.length := by
+        have h1 : (t + 1) * d ≤ (a.length / d) * d := Nat.mul_le_mul_right d (by omega)
+        rw [hmd, Nat.add_mul, Nat.one_mul] at h1
+        omega
+      exact circulant_hadamard_periodic_zero h (by omega) hlt
+    rw [hz, sumRange_const, Int.mul_zero]
+
+/-- Cyclic rotation of `a` by `sh` positions (`(rotateList a sh)[i] = a[(i + sh) mod n]`). -/
+def rotateList (a : List Int) (sh : Nat) : List Int :=
+  (List.range a.length).map (fun i => a.getD ((i + sh) % a.length) 0)
+
+theorem rotateList_length (a : List Int) (sh : Nat) :
+    (rotateList a sh).length = a.length := by
+  simp [rotateList]
+
+theorem rotateList_getD (a : List Int) (sh : Nat) {i : Nat} (hi : i < a.length) :
+    (rotateList a sh).getD i 0 = a.getD ((i + sh) % a.length) 0 := by
+  simp [rotateList, List.getD_eq_getElem?_getD, hi]
+
+theorem rotateList_pm_one {a : List Int} (ha : IsPmOneList a) (sh : Nat) :
+    IsPmOneList (rotateList a sh) := by
+  intro x hx
+  unfold rotateList at hx
+  rw [List.mem_map] at hx
+  obtain ⟨i, hi, rfl⟩ := hx
+  rw [List.mem_range] at hi
+  exact getD_pm_one ha (Nat.mod_lt _ (by omega))
+
+theorem rotateList_periodic (a : List Int) (sh u : Nat) :
+    periodicAutocorrelation (rotateList a sh) u = periodicAutocorrelation a u := by
+  cases hn : a.length with
+  | zero =>
+    unfold periodicAutocorrelation
+    rw [rotateList_length, hn]; rfl
+  | succ m =>
+    have hnpos : 0 < a.length := by omega
+    unfold periodicAutocorrelation
+    rw [rotateList_length]
+    have hcongr :
+        sumRange (fun i => (rotateList a sh).getD i 0 * (rotateList a sh).getD ((i + u) % a.length) 0)
+          0 a.length =
+        sumRange (fun i => a.getD (((i + sh % a.length) % a.length)) 0 *
+          a.getD ((((i + sh % a.length) % a.length) + u) % a.length) 0) 0 a.length := by
+      apply sumRange_congr
+      intro i hi
+      simp only [Nat.zero_add]
+      rw [rotateList_getD a sh hi, rotateList_getD a sh (Nat.mod_lt _ hnpos)]
+      have h1 : (i + sh) % a.length = (i + sh % a.length) % a.length := by
+        rw [Nat.add_mod i (sh % a.length), Nat.mod_mod, ← Nat.add_mod]
+      have h2 : ((i + u) % a.length + sh) % a.length =
+          ((i + sh % a.length) % a.length + u) % a.length := by
+        calc ((i + u) % a.length + sh) % a.length
+            = (i + u + sh) % a.length := by
+                rw [Nat.add_mod ((i + u) % a.length) sh, Nat.mod_mod, ← Nat.add_mod]
+          _ = (i + sh + u) % a.length := by congr 1; omega
+          _ = ((i + sh) % a.length + u) % a.length := by
+                rw [Nat.add_mod ((i + sh) % a.length) u, Nat.mod_mod, ← Nat.add_mod]
+          _ = ((i + sh % a.length) % a.length + u) % a.length := by rw [h1]
+      rw [h1, h2]
+    rw [hcongr]
+    exact sumRange_cyclic_shift_fn
+      (fun j => a.getD j 0 * a.getD ((j + u) % a.length) 0)
+      a.length (sh % a.length) (Nat.le_of_lt (Nat.mod_lt sh hnpos))
+
+theorem rotateList_circulant_hadamard {a : List Int} (h : IsIntCirculantHadamard a) (sh : Nat) :
+    IsIntCirculantHadamard (rotateList a sh) := by
+  refine ⟨rotateList_pm_one h.1 sh, ?_⟩
+  intro i j hi hj
+  rw [circulant_gram_eq_periodic (rotateList a sh) hi hj, rotateList_length] at ⊢
+  rw [rotateList_periodic a sh]
+  rw [rotateList_length] at hi hj
+  rw [← circulant_gram_eq_periodic a hi hj]
+  exact h.2 i j hi hj
+
+/-- Pure algebraic parity lemma: 8 ternary values `y_0..y_7 ∈ {-1, 0, 1}` with `∑ y_r^2 = 4`
+    and `R_1(y) = 0` cannot have all four antipodal products `y_r * y_{r+4} = 0`. -/
+private theorem ternary8_pair_nonzero {y0 y1 y2 y3 y4 y5 y6 y7 : Int}
+    (h0 : y0 = -1 ∨ y0 = 0 ∨ y0 = 1) (h1 : y1 = -1 ∨ y1 = 0 ∨ y1 = 1)
+    (h2 : y2 = -1 ∨ y2 = 0 ∨ y2 = 1) (h3 : y3 = -1 ∨ y3 = 0 ∨ y3 = 1)
+    (h4 : y4 = -1 ∨ y4 = 0 ∨ y4 = 1) (h5 : y5 = -1 ∨ y5 = 0 ∨ y5 = 1)
+    (h6 : y6 = -1 ∨ y6 = 0 ∨ y6 = 1) (h7 : y7 = -1 ∨ y7 = 0 ∨ y7 = 1)
+    (hsq : y0*y0 + y1*y1 + y2*y2 + y3*y3 + y4*y4 + y5*y5 + y6*y6 + y7*y7 = 4)
+    (hr1 : y0*y1 + y1*y2 + y2*y3 + y3*y4 + y4*y5 + y5*y6 + y6*y7 + y7*y0 = 0) :
+    ¬ (y0 * y4 = 0 ∧ y1 * y5 = 0 ∧ y2 * y6 = 0 ∧ y3 * y7 = 0) := by
+  rintro ⟨hp0, hp1, hp2, hp3⟩
+  have pair_le : ∀ u v : Int, (u = -1 ∨ u = 0 ∨ u = 1) → (v = -1 ∨ v = 0 ∨ v = 1) →
+      u * v = 0 → u * u + v * v ≤ 1 := by
+    intro u v hu hv hp
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;> omega
+  have hl0 := pair_le y0 y4 h0 h4 hp0
+  have hl1 := pair_le y1 y5 h1 h5 hp1
+  have hl2 := pair_le y2 y6 h2 h6 hp2
+  have hl3 := pair_le y3 y7 h3 h7 hp3
+  have he0 : y0*y0 + y4*y4 = 1 := by omega
+  have he1 : y1*y1 + y5*y5 = 1 := by omega
+  have he2 : y2*y2 + y6*y6 = 1 := by omega
+  have he3 : y3*y3 + y7*y7 = 1 := by omega
+  have mod2_pair : ∀ u v u' v' : Int,
+      (u = -1 ∨ u = 0 ∨ u = 1) → (v = -1 ∨ v = 0 ∨ v = 1) →
+      (u' = -1 ∨ u' = 0 ∨ u' = 1) → (v' = -1 ∨ v' = 0 ∨ v' = 1) →
+      u*u + u'*u' = 1 → v*v + v'*v' = 1 →
+      (u*v + u'*v' - (1 + u*u + v*v)) % 2 = 0 := by
+    intro u v u' v' hu hv hu' hv' e1 e2
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
+      rcases hu' with rfl | rfl | rfl <;> rcases hv' with rfl | rfl | rfl <;> omega
+  have mod2_wrap : ∀ u v u' v' : Int,
+      (u = -1 ∨ u = 0 ∨ u = 1) → (v = -1 ∨ v = 0 ∨ v = 1) →
+      (u' = -1 ∨ u' = 0 ∨ u' = 1) → (v' = -1 ∨ v' = 0 ∨ v' = 1) →
+      u*u + u'*u' = 1 → v*v + v'*v' = 1 →
+      (u*v' + u'*v - (u*u + v*v)) % 2 = 0 := by
+    intro u v u' v' hu hv hu' hv' e1 e2
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
+      rcases hu' with rfl | rfl | rfl <;> rcases hv' with rfl | rfl | rfl <;> omega
+  have hm0 := mod2_pair y0 y1 y4 y5 h0 h1 h4 h5 he0 he1
+  have hm1 := mod2_pair y1 y2 y5 y6 h1 h2 h5 h6 he1 he2
+  have hm2 := mod2_pair y2 y3 y6 y7 h2 h3 h6 h7 he2 he3
+  have hm3 := mod2_wrap y3 y0 y7 y4 h3 h0 h7 h4 he3 he0
+  omega
+
+/-- Case A of order-16 impossibility: even indices periodic mod 8, odd indices anti-periodic mod 8. -/
+private theorem order16_caseA_impossible {b : List Int} (hb : IsIntCirculantHadamard b)
+    (hbn : b.length = 16)
+    (h0 : b.getD 0 0 = b.getD 8 0) (h2 : b.getD 2 0 = b.getD 10 0)
+    (h4 : b.getD 4 0 = b.getD 12 0) (h6 : b.getD 6 0 = b.getD 14 0)
+    (h1 : b.getD 9 0 = - b.getD 1 0) (h3 : b.getD 11 0 = - b.getD 3 0)
+    (h5 : b.getD 13 0 = - b.getD 5 0) (h7 : b.getD 15 0 = - b.getD 7 0)
+    (hy2 : b.getD 0 0 * b.getD 2 0 + b.getD 2 0 * b.getD 4 0 +
+           b.getD 4 0 * b.getD 6 0 + b.getD 6 0 * b.getD 0 0 = 0) : False := by
+  have hr2 := circulant_hadamard_periodic_zero hb (u := 2) (by omega) (by omega)
+  unfold periodicAutocorrelation at hr2
+  rw [hbn] at hr2
+  change 0 + b.getD 0 0 * b.getD 2 0 + b.getD 1 0 * b.getD 3 0 +
+      b.getD 2 0 * b.getD 4 0 + b.getD 3 0 * b.getD 5 0 +
+      b.getD 4 0 * b.getD 6 0 + b.getD 5 0 * b.getD 7 0 +
+      b.getD 6 0 * b.getD 8 0 + b.getD 7 0 * b.getD 9 0 +
+      b.getD 8 0 * b.getD 10 0 + b.getD 9 0 * b.getD 11 0 +
+      b.getD 10 0 * b.getD 12 0 + b.getD 11 0 * b.getD 13 0 +
+      b.getD 12 0 * b.getD 14 0 + b.getD 13 0 * b.getD 15 0 +
+      b.getD 14 0 * b.getD 0 0 + b.getD 15 0 * b.getD 1 0 = 0 at hr2
+  rw [← h0, ← h2, ← h4, ← h6, h1, h3, h5, h7] at hr2
+  simp only [Int.mul_neg, Int.neg_mul, Int.neg_neg] at hr2
+  have hb1 := getD_pm_one hb.1 (i := 1) (by omega)
+  have hb3 := getD_pm_one hb.1 (i := 3) (by omega)
+  have hb5 := getD_pm_one hb.1 (i := 5) (by omega)
+  have hb7 := getD_pm_one hb.1 (i := 7) (by omega)
+  rcases hb1 with hv1 | hv1 <;> rcases hb3 with hv3 | hv3 <;>
+    rcases hb5 with hv5 | hv5 <;> rcases hb7 with hv7 | hv7 <;>
+    rw [hv1, hv3, hv5, hv7] at hr2 <;> omega
+
+/-- Case B of order-16 impossibility: indices `{0,1,4,5}` periodic mod 8, `{2,3,6,7}` anti-periodic mod 8. -/
+private theorem order16_caseB_impossible {b : List Int} (hb : IsIntCirculantHadamard b)
+    (hbn : b.length = 16)
+    (h0 : b.getD 0 0 = b.getD 8 0) (h1 : b.getD 1 0 = b.getD 9 0)
+    (h4 : b.getD 4 0 = b.getD 12 0) (h5 : b.getD 5 0 = b.getD 13 0)
+    (h2 : b.getD 10 0 = - b.getD 2 0) (h3 : b.getD 11 0 = - b.getD 3 0)
+    (h6 : b.getD 14 0 = - b.getD 6 0) (h7 : b.getD 15 0 = - b.getD 7 0)
+    (hy1 : b.getD 0 0 * b.getD 1 0 + b.getD 4 0 * b.getD 5 0 = 0)
+    (hy3 : b.getD 1 0 * b.getD 4 0 + b.getD 5 0 * b.getD 0 0 = 0) : False := by
+  have hr1 := circulant_hadamard_periodic_zero hb (u := 1) (by omega) (by omega)
+  have hr3 := circulant_hadamard_periodic_zero hb (u := 3) (by omega) (by omega)
+  unfold periodicAutocorrelation at hr1 hr3
+  rw [hbn] at hr1 hr3
+  change 0 + b.getD 0 0 * b.getD 1 0 + b.getD 1 0 * b.getD 2 0 +
+      b.getD 2 0 * b.getD 3 0 + b.getD 3 0 * b.getD 4 0 +
+      b.getD 4 0 * b.getD 5 0 + b.getD 5 0 * b.getD 6 0 +
+      b.getD 6 0 * b.getD 7 0 + b.getD 7 0 * b.getD 8 0 +
+      b.getD 8 0 * b.getD 9 0 + b.getD 9 0 * b.getD 10 0 +
+      b.getD 10 0 * b.getD 11 0 + b.getD 11 0 * b.getD 12 0 +
+      b.getD 12 0 * b.getD 13 0 + b.getD 13 0 * b.getD 14 0 +
+      b.getD 14 0 * b.getD 15 0 + b.getD 15 0 * b.getD 0 0 = 0 at hr1
+  change 0 + b.getD 0 0 * b.getD 3 0 + b.getD 1 0 * b.getD 4 0 +
+      b.getD 2 0 * b.getD 5 0 + b.getD 3 0 * b.getD 6 0 +
+      b.getD 4 0 * b.getD 7 0 + b.getD 5 0 * b.getD 8 0 +
+      b.getD 6 0 * b.getD 9 0 + b.getD 7 0 * b.getD 10 0 +
+      b.getD 8 0 * b.getD 11 0 + b.getD 9 0 * b.getD 12 0 +
+      b.getD 10 0 * b.getD 13 0 + b.getD 11 0 * b.getD 14 0 +
+      b.getD 12 0 * b.getD 15 0 + b.getD 13 0 * b.getD 0 0 +
+      b.getD 14 0 * b.getD 1 0 + b.getD 15 0 * b.getD 2 0 = 0 at hr3
+  rw [← h0, ← h1, ← h4, ← h5, h2, h3, h6, h7] at hr1 hr3
+  simp only [Int.mul_neg, Int.neg_mul, Int.neg_neg] at hr1 hr3
+  have hb2 := getD_pm_one hb.1 (i := 2) (by omega)
+  have hb3 := getD_pm_one hb.1 (i := 3) (by omega)
+  have hb6 := getD_pm_one hb.1 (i := 6) (by omega)
+  have hb7 := getD_pm_one hb.1 (i := 7) (by omega)
+  rcases hb2 with hv2 | hv2 <;> rcases hb3 with hv3 | hv3 <;>
+    rcases hb6 with hv6 | hv6 <;> rcases hb7 with hv7 | hv7 <;>
+    rw [hv2, hv3, hv6, hv7] at hr1 hr3 <;> omega
+
+/-- **Theorem T1h (`no_circulant_hadamard_of_order_16`):**
+    Pure elementary algebraic proof (zero brute-force search, strictly `[propext, Quot.sound]`):
+    no integer Circulant Hadamard matrix of order `16` exists. -/
+theorem no_circulant_hadamard_of_order_16 {a : List Int} (h : IsIntCirculantHadamard a) :
+    a.length ≠ 16 := by
+  intro hn
+  have hfold := circulant_hadamard_quotient_folding h (d := 8) (by omega) (by omega)
+  have hf0 := hfold.1
+  have hf1 := hfold.2 1 (by omega) (by omega)
+  have hf2 := hfold.2 2 (by omega) (by omega)
+  have hf3 := hfold.2 3 (by omega) (by omega)
+  have hf4 := hfold.2 4 (by omega) (by omega)
+  have hcos_eq : ∀ r : Nat, cosetSum a 8 r = a.getD r 0 + a.getD (r + 8) 0 := by
+    intro r
+    unfold cosetSum
+    rw [hn]
+    change 0 + a.getD (0 * 8 + r) 0 + a.getD ((0 + 1) * 8 + r) 0 = a.getD r 0 + a.getD (r + 8) 0
+    simp only [Nat.zero_add, Nat.zero_mul, Nat.one_mul, Nat.add_comm 8 r]
+    omega
+  rw [hn] at hf0
+  change 0 + cosetSum a 8 0 * cosetSum a 8 0 + cosetSum a 8 1 * cosetSum a 8 1 +
+      cosetSum a 8 2 * cosetSum a 8 2 + cosetSum a 8 3 * cosetSum a 8 3 +
+      cosetSum a 8 4 * cosetSum a 8 4 + cosetSum a 8 5 * cosetSum a 8 5 +
+      cosetSum a 8 6 * cosetSum a 8 6 + cosetSum a 8 7 * cosetSum a 8 7 = (16 : Int) at hf0
+  change 0 + cosetSum a 8 0 * cosetSum a 8 1 + cosetSum a 8 1 * cosetSum a 8 2 +
+      cosetSum a 8 2 * cosetSum a 8 3 + cosetSum a 8 3 * cosetSum a 8 4 +
+      cosetSum a 8 4 * cosetSum a 8 5 + cosetSum a 8 5 * cosetSum a 8 6 +
+      cosetSum a 8 6 * cosetSum a 8 7 + cosetSum a 8 7 * cosetSum a 8 0 = 0 at hf1
+  change 0 + cosetSum a 8 0 * cosetSum a 8 2 + cosetSum a 8 1 * cosetSum a 8 3 +
+      cosetSum a 8 2 * cosetSum a 8 4 + cosetSum a 8 3 * cosetSum a 8 5 +
+      cosetSum a 8 4 * cosetSum a 8 6 + cosetSum a 8 5 * cosetSum a 8 7 +
+      cosetSum a 8 6 * cosetSum a 8 0 + cosetSum a 8 7 * cosetSum a 8 1 = 0 at hf2
+  change 0 + cosetSum a 8 0 * cosetSum a 8 3 + cosetSum a 8 1 * cosetSum a 8 4 +
+      cosetSum a 8 2 * cosetSum a 8 5 + cosetSum a 8 3 * cosetSum a 8 6 +
+      cosetSum a 8 4 * cosetSum a 8 7 + cosetSum a 8 5 * cosetSum a 8 0 +
+      cosetSum a 8 6 * cosetSum a 8 1 + cosetSum a 8 7 * cosetSum a 8 2 = 0 at hf3
+  change 0 + cosetSum a 8 0 * cosetSum a 8 4 + cosetSum a 8 1 * cosetSum a 8 5 +
+      cosetSum a 8 2 * cosetSum a 8 6 + cosetSum a 8 3 * cosetSum a 8 7 +
+      cosetSum a 8 4 * cosetSum a 8 0 + cosetSum a 8 5 * cosetSum a 8 1 +
+      cosetSum a 8 6 * cosetSum a 8 2 + cosetSum a 8 7 * cosetSum a 8 3 = 0 at hf4
+  let y : Nat → Int := fun r => (a.getD r 0 + a.getD (r + 8) 0) / 2
+  have hy_props : ∀ r : Nat, r < 8 →
+      cosetSum a 8 r = 2 * y r ∧
+      (y r = -1 ∨ y r = 0 ∨ y r = 1) ∧
+      (y r = 0 → a.getD (r + 8) 0 = - a.getD r 0) ∧
+      (y r ≠ 0 → a.getD r 0 = a.getD (r + 8) 0 ∧ y r = a.getD r 0) := by
+    intro r hr
+    rw [hcos_eq r]
+    dsimp [y]
+    rcases getD_pm_one h.1 (i := r) (by omega) with ha1 | ha1 <;>
+      rcases getD_pm_one h.1 (i := r + 8) (by omega) with ha2 | ha2 <;>
+      rw [ha1, ha2] <;>
+      refine ⟨by decide, by decide, by decide, by decide⟩
+  obtain ⟨hc0, ht0, hz0, hnz0⟩ := hy_props 0 (by omega)
+  obtain ⟨hc1, ht1, hz1, hnz1⟩ := hy_props 1 (by omega)
+  obtain ⟨hc2, ht2, hz2, hnz2⟩ := hy_props 2 (by omega)
+  obtain ⟨hc3, ht3, hz3, hnz3⟩ := hy_props 3 (by omega)
+  obtain ⟨hc4, ht4, hz4, hnz4⟩ := hy_props 4 (by omega)
+  obtain ⟨hc5, ht5, hz5, hnz5⟩ := hy_props 5 (by omega)
+  obtain ⟨hc6, ht6, hz6, hnz6⟩ := hy_props 6 (by omega)
+  obtain ⟨hc7, ht7, hz7, hnz7⟩ := hy_props 7 (by omega)
+  have h22 : ∀ u v : Int, (2 * u) * (2 * v) = 4 * (u * v) := by
+    intro u v
+    calc (2 * u) * (2 * v) = 2 * (u * (2 * v)) := Int.mul_assoc 2 u (2 * v)
+      _ = 2 * (2 * (u * v)) := by rw [Int.mul_left_comm u 2 v]
+      _ = (2 * 2) * (u * v) := (Int.mul_assoc 2 2 (u * v)).symm
+      _ = 4 * (u * v) := rfl
+  rw [hc0, hc1, hc2, hc3, hc4, hc5, hc6, hc7] at hf0 hf1 hf2 hf3 hf4
+  simp only [h22] at hf0 hf1 hf2 hf3 hf4
+  have hsq : y 0 * y 0 + y 1 * y 1 + y 2 * y 2 + y 3 * y 3 +
+             y 4 * y 4 + y 5 * y 5 + y 6 * y 6 + y 7 * y 7 = 4 := by omega
+  have hr1 : y 0 * y 1 + y 1 * y 2 + y 2 * y 3 + y 3 * y 4 +
+             y 4 * y 5 + y 5 * y 6 + y 6 * y 7 + y 7 * y 0 = 0 := by omega
+  have hr2 : y 0 * y 2 + y 1 * y 3 + y 2 * y 4 + y 3 * y 5 +
+             y 4 * y 6 + y 5 * y 7 + y 6 * y 0 + y 7 * y 1 = 0 := by omega
+  have hr3 : y 0 * y 3 + y 1 * y 4 + y 2 * y 5 + y 3 * y 6 +
+             y 4 * y 7 + y 5 * y 0 + y 6 * y 1 + y 7 * y 2 = 0 := by omega
+  have hr4 : y 0 * y 4 + y 1 * y 5 + y 2 * y 6 + y 3 * y 7 = 0 := by
+    rw [Int.mul_comm (y 4) (y 0), Int.mul_comm (y 5) (y 1),
+        Int.mul_comm (y 6) (y 2), Int.mul_comm (y 7) (y 3)] at hf4
+    omega
+  have hnot_all_zero := ternary8_pair_nonzero ht0 ht1 ht2 ht3 ht4 ht5 ht6 ht7 hsq hr1
+  have hpair_val : ∀ u v : Int, (u = -1 ∨ u = 0 ∨ u = 1) → (v = -1 ∨ v = 0 ∨ v = 1) →
+      (u * v ≠ 0 → u * u + v * v = 2 ∧ u ≠ 0 ∧ v ≠ 0) ∧
+      (u * v = -1 ∨ u * v = 0 ∨ u * v = 1) ∧
+      (u * u + v * v = 0 → u = 0 ∧ v = 0) := by
+    intro u v hu hv
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
+      refine ⟨by decide, by decide, by decide⟩
+  obtain ⟨hp0_nz, hp0_v, hp0_z⟩ := hpair_val (y 0) (y 4) ht0 ht4
+  obtain ⟨hp1_nz, hp1_v, hp1_z⟩ := hpair_val (y 1) (y 5) ht1 ht5
+  obtain ⟨hp2_nz, hp2_v, hp2_z⟩ := hpair_val (y 2) (y 6) ht2 ht6
+  obtain ⟨hp3_nz, hp3_v, hp3_z⟩ := hpair_val (y 3) (y 7) ht3 ht7
+  have hrot : ∀ sh i : Nat, i < 16 → (rotateList a sh).getD i 0 = a.getD ((i + sh) % 16) 0 := by
+    intro sh i hi
+    rw [rotateList_getD a sh (by omega), hn]
+  have hrun_caseA : ∀ sh : Nat,
+      a.getD ((0 + sh) % 16) 0 = a.getD ((8 + sh) % 16) 0 →
+      a.getD ((2 + sh) % 16) 0 = a.getD ((10 + sh) % 16) 0 →
+      a.getD ((4 + sh) % 16) 0 = a.getD ((12 + sh) % 16) 0 →
+      a.getD ((6 + sh) % 16) 0 = a.getD ((14 + sh) % 16) 0 →
+      a.getD ((9 + sh) % 16) 0 = - a.getD ((1 + sh) % 16) 0 →
+      a.getD ((11 + sh) % 16) 0 = - a.getD ((3 + sh) % 16) 0 →
+      a.getD ((13 + sh) % 16) 0 = - a.getD ((5 + sh) % 16) 0 →
+      a.getD ((15 + sh) % 16) 0 = - a.getD ((7 + sh) % 16) 0 →
+      (a.getD ((0 + sh) % 16) 0 * a.getD ((2 + sh) % 16) 0 +
+       a.getD ((2 + sh) % 16) 0 * a.getD ((4 + sh) % 16) 0 +
+       a.getD ((4 + sh) % 16) 0 * a.getD ((6 + sh) % 16) 0 +
+       a.getD ((6 + sh) % 16) 0 * a.getD ((0 + sh) % 16) 0 = 0) → False := by
+    intro sh e0 e2 e4 e6 o1 o3 o5 o7 s2
+    apply order16_caseA_impossible (rotateList_circulant_hadamard h sh) (by rw [rotateList_length, hn])
+    all_goals repeat rw [hrot sh _ (by decide)]
+    · exact e0
+    · exact e2
+    · exact e4
+    · exact e6
+    · exact o1
+    · exact o3
+    · exact o5
+    · exact o7
+    · exact s2
+  have hrun_caseB : ∀ sh : Nat,
+      a.getD ((0 + sh) % 16) 0 = a.getD ((8 + sh) % 16) 0 →
+      a.getD ((1 + sh) % 16) 0 = a.getD ((9 + sh) % 16) 0 →
+      a.getD ((4 + sh) % 16) 0 = a.getD ((12 + sh) % 16) 0 →
+      a.getD ((5 + sh) % 16) 0 = a.getD ((13 + sh) % 16) 0 →
+      a.getD ((10 + sh) % 16) 0 = - a.getD ((2 + sh) % 16) 0 →
+      a.getD ((11 + sh) % 16) 0 = - a.getD ((3 + sh) % 16) 0 →
+      a.getD ((14 + sh) % 16) 0 = - a.getD ((6 + sh) % 16) 0 →
+      a.getD ((15 + sh) % 16) 0 = - a.getD ((7 + sh) % 16) 0 →
+      a.getD ((0 + sh) % 16) 0 * a.getD ((1 + sh) % 16) 0 +
+        a.getD ((4 + sh) % 16) 0 * a.getD ((5 + sh) % 16) 0 = 0 →
+      a.getD ((1 + sh) % 16) 0 * a.getD ((4 + sh) % 16) 0 +
+        a.getD ((5 + sh) % 16) 0 * a.getD ((0 + sh) % 16) 0 = 0 → False := by
+    intro sh e0 e1 e4 e5 o2 o3 o6 o7 s1 s3
+    apply order16_caseB_impossible (rotateList_circulant_hadamard h sh) (by rw [rotateList_length, hn])
+    all_goals repeat rw [hrot sh _ (by decide)]
+    · exact e0
+    · exact e1
+    · exact e4
+    · exact e5
+    · exact o2
+    · exact o3
+    · exact o6
+    · exact o7
+    · exact s1
+    · exact s3
+  -- Split on which two of the four antipodal pairs {0,4}, {1,5}, {2,6}, {3,7} are nonzero!
+  have hsq_nonneg : ∀ u : Int, (u = -1 ∨ u = 0 ∨ u = 1) → 0 ≤ u * u := by
+    intro u hu; rcases hu with rfl | rfl | rfl <;> omega
+  have hnn0 := hsq_nonneg (y 0) ht0; have hnn1 := hsq_nonneg (y 1) ht1
+  have hnn2 := hsq_nonneg (y 2) ht2; have hnn3 := hsq_nonneg (y 3) ht3
+  have hnn4 := hsq_nonneg (y 4) ht4; have hnn5 := hsq_nonneg (y 5) ht5
+  have hnn6 := hsq_nonneg (y 6) ht6; have hnn7 := hsq_nonneg (y 7) ht7
+  rcases Decidable.em (y 0 * y 4 = 0) with h04z | h04nz
+  · rcases Decidable.em (y 1 * y 5 = 0) with h15z | h15nz
+    · rcases Decidable.em (y 2 * y 6 = 0) with h26z | h26nz
+      · rcases Decidable.em (y 3 * y 7 = 0) with h37z | h37nz
+        · exact hnot_all_zero ⟨h04z, h15z, h26z, h37z⟩
+        · omega
+      · -- Pairs {2,6} and {3,7} nonzero => rotate by 2 -> Case B
+        have h37nz : y 3 * y 7 ≠ 0 := by omega
+        obtain ⟨hs26, h2nz, h6nz⟩ := hp2_nz h26nz
+        obtain ⟨hs37, h3nz, h7nz⟩ := hp3_nz h37nz
+        obtain ⟨h0z, h4z⟩ := hp0_z (by omega)
+        obtain ⟨h1z, h5z⟩ := hp1_z (by omega)
+        have ⟨e2, hy2⟩ := hnz2 h2nz; have ⟨e3, hy3⟩ := hnz3 h3nz
+        have ⟨e6, hy6⟩ := hnz6 h6nz; have ⟨e7, hy7⟩ := hnz7 h7nz
+        have h0_neg : a.getD 8 0 = - a.getD 0 0 := hz0 h0z
+        have h1_neg : a.getD 9 0 = - a.getD 1 0 := hz1 h1z
+        have h4_neg : a.getD 12 0 = - a.getD 4 0 := hz4 h4z
+        have h5_neg : a.getD 13 0 = - a.getD 5 0 := hz5 h5z
+        rw [h0z, h1z, h4z, h5z] at hr1 hr3
+        simp only [Int.zero_mul, Int.mul_zero, Int.zero_add, Int.add_zero] at hr1 hr3
+        have hr1' : a.getD 2 0 * a.getD 3 0 + a.getD 6 0 * a.getD 7 0 = 0 := by
+          rw [← hy2, ← hy3, ← hy6, ← hy7]; omega
+        have hr3' : a.getD 3 0 * a.getD 6 0 + a.getD 7 0 * a.getD 2 0 = 0 := by
+          rw [← hy2, ← hy3, ← hy6, ← hy7]; omega
+        exact hrun_caseB 2 e2 e3 e6 e7 h4_neg h5_neg
+          (by omega : a.getD 0 0 = - a.getD 8 0) (by omega : a.getD 1 0 = - a.getD 9 0) hr1' hr3'
+    · rcases Decidable.em (y 2 * y 6 = 0) with h26z | h26nz
+      · -- Pairs {1,5} and {3,7} nonzero => rotate by 1 -> Case A
+        have h37nz : y 3 * y 7 ≠ 0 := by omega
+        obtain ⟨hs15, h1nz, h5nz⟩ := hp1_nz h15nz
+        obtain ⟨hs37, h3nz, h7nz⟩ := hp3_nz h37nz
+        obtain ⟨h0z, h4z⟩ := hp0_z (by omega)
+        obtain ⟨h2z, h6z⟩ := hp2_z (by omega)
+        have ⟨e1, hy1⟩ := hnz1 h1nz; have ⟨e3, hy3⟩ := hnz3 h3nz
+        have ⟨e5, hy5⟩ := hnz5 h5nz; have ⟨e7, hy7⟩ := hnz7 h7nz
+        have h0_neg : a.getD 8 0 = - a.getD 0 0 := hz0 h0z
+        have h2_neg : a.getD 10 0 = - a.getD 2 0 := hz2 h2z
+        have h4_neg : a.getD 12 0 = - a.getD 4 0 := hz4 h4z
+        have h6_neg : a.getD 14 0 = - a.getD 6 0 := hz6 h6z
+        rw [h0z, h2z, h4z, h6z] at hr2
+        simp only [Int.mul_zero, Int.zero_add, Int.add_zero] at hr2
+        have hr2' : a.getD 1 0 * a.getD 3 0 + a.getD 3 0 * a.getD 5 0 +
+                    a.getD 5 0 * a.getD 7 0 + a.getD 7 0 * a.getD 1 0 = 0 := by
+          rw [← hy1, ← hy3, ← hy5, ← hy7]; omega
+        exact hrun_caseA 1 e1 e3 e5 e7 h2_neg h4_neg h6_neg
+          (by omega : a.getD 0 0 = - a.getD 8 0) hr2'
+      · -- Pairs {1,5} and {2,6} nonzero => rotate by 1 -> Case B
+        obtain ⟨hs15, h1nz, h5nz⟩ := hp1_nz h15nz
+        obtain ⟨hs26, h2nz, h6nz⟩ := hp2_nz h26nz
+        obtain ⟨h0z, h4z⟩ := hp0_z (by omega)
+        obtain ⟨h3z, h7z⟩ := hp3_z (by omega)
+        have ⟨e1, hy1⟩ := hnz1 h1nz; have ⟨e2, hy2⟩ := hnz2 h2nz
+        have ⟨e5, hy5⟩ := hnz5 h5nz; have ⟨e6, hy6⟩ := hnz6 h6nz
+        have h0_neg : a.getD 8 0 = - a.getD 0 0 := hz0 h0z
+        have h3_neg : a.getD 11 0 = - a.getD 3 0 := hz3 h3z
+        have h4_neg : a.getD 12 0 = - a.getD 4 0 := hz4 h4z
+        have h7_neg : a.getD 15 0 = - a.getD 7 0 := hz7 h7z
+        rw [h0z, h3z, h4z, h7z] at hr1 hr3
+        simp only [Int.zero_mul, Int.mul_zero, Int.zero_add, Int.add_zero] at hr1 hr3
+        have hr1' : a.getD 1 0 * a.getD 2 0 + a.getD 5 0 * a.getD 6 0 = 0 := by
+          rw [← hy1, ← hy2, ← hy5, ← hy6]; omega
+        have hr3' : a.getD 2 0 * a.getD 5 0 + a.getD 6 0 * a.getD 1 0 = 0 := by
+          rw [← hy1, ← hy2, ← hy5, ← hy6]; omega
+        exact hrun_caseB 1 e1 e2 e5 e6 h3_neg h4_neg h7_neg
+          (by omega : a.getD 0 0 = - a.getD 8 0) hr1' hr3'
+  · rcases Decidable.em (y 1 * y 5 = 0) with h15z | h15nz
+    · rcases Decidable.em (y 2 * y 6 = 0) with h26z | h26nz
+      · -- Pairs {0,4} and {3,7} nonzero => rotate by 3 -> Case B
+        have h37nz : y 3 * y 7 ≠ 0 := by omega
+        obtain ⟨hs04, h0nz, h4nz⟩ := hp0_nz h04nz
+        obtain ⟨hs37, h3nz, h7nz⟩ := hp3_nz h37nz
+        obtain ⟨h1z, h5z⟩ := hp1_z (by omega)
+        obtain ⟨h2z, h6z⟩ := hp2_z (by omega)
+        have ⟨e0, hy0⟩ := hnz0 h0nz; have ⟨e3, hy3⟩ := hnz3 h3nz
+        have ⟨e4, hy4⟩ := hnz4 h4nz; have ⟨e7, hy7⟩ := hnz7 h7nz
+        have h1_neg : a.getD 9 0 = - a.getD 1 0 := hz1 h1z
+        have h2_neg : a.getD 10 0 = - a.getD 2 0 := hz2 h2z
+        have h5_neg : a.getD 13 0 = - a.getD 5 0 := hz5 h5z
+        have h6_neg : a.getD 14 0 = - a.getD 6 0 := hz6 h6z
+        rw [h1z, h2z, h5z, h6z] at hr1 hr3
+        simp only [Int.zero_mul, Int.mul_zero, Int.zero_add, Int.add_zero] at hr1 hr3
+        have hr1' : a.getD 3 0 * a.getD 4 0 + a.getD 7 0 * a.getD 8 0 = 0 := by
+          rw [← e0, ← hy0, ← hy3, ← hy4, ← hy7]; omega
+        have hr3' : a.getD 4 0 * a.getD 7 0 + a.getD 8 0 * a.getD 3 0 = 0 := by
+          rw [← e0, ← hy0, ← hy3, ← hy4, ← hy7]; omega
+        exact hrun_caseB 3 e3 e4 e7 e0.symm h5_neg h6_neg
+          (by omega : a.getD 1 0 = - a.getD 9 0) (by omega : a.getD 2 0 = - a.getD 10 0) hr1' hr3'
+      · -- Pairs {0,4} and {2,6} nonzero => rotate by 0 -> Case A
+        obtain ⟨hs04, h0nz, h4nz⟩ := hp0_nz h04nz
+        obtain ⟨hs26, h2nz, h6nz⟩ := hp2_nz h26nz
+        obtain ⟨h1z, h5z⟩ := hp1_z (by omega)
+        obtain ⟨h3z, h7z⟩ := hp3_z (by omega)
+        have ⟨e0, hy0⟩ := hnz0 h0nz; have ⟨e2, hy2⟩ := hnz2 h2nz
+        have ⟨e4, hy4⟩ := hnz4 h4nz; have ⟨e6, hy6⟩ := hnz6 h6nz
+        have h1_neg : a.getD 9 0 = - a.getD 1 0 := hz1 h1z
+        have h3_neg : a.getD 11 0 = - a.getD 3 0 := hz3 h3z
+        have h5_neg : a.getD 13 0 = - a.getD 5 0 := hz5 h5z
+        have h7_neg : a.getD 15 0 = - a.getD 7 0 := hz7 h7z
+        rw [h1z, h3z, h5z, h7z] at hr2
+        simp only [Int.mul_zero, Int.add_zero] at hr2
+        have hr2' : a.getD 0 0 * a.getD 2 0 + a.getD 2 0 * a.getD 4 0 +
+                    a.getD 4 0 * a.getD 6 0 + a.getD 6 0 * a.getD 0 0 = 0 := by
+          rw [← hy0, ← hy2, ← hy4, ← hy6]; omega
+        exact order16_caseA_impossible h hn e0 e2 e4 e6 h1_neg h3_neg h5_neg h7_neg hr2'
+    · -- Pairs {0,4} and {1,5} nonzero => rotate by 0 -> Case B
+      obtain ⟨hs04, h0nz, h4nz⟩ := hp0_nz h04nz
+      obtain ⟨hs15, h1nz, h5nz⟩ := hp1_nz h15nz
+      obtain ⟨h2z, h6z⟩ := hp2_z (by omega)
+      obtain ⟨h3z, h7z⟩ := hp3_z (by omega)
+      have ⟨e0, hy0⟩ := hnz0 h0nz; have ⟨e1, hy1⟩ := hnz1 h1nz
+      have ⟨e4, hy4⟩ := hnz4 h4nz; have ⟨e5, hy5⟩ := hnz5 h5nz
+      have h2_neg := hz2 h2z; have h3_neg := hz3 h3z
+      have h6_neg := hz6 h6z; have h7_neg := hz7 h7z
+      rw [h2z, h3z, h6z, h7z] at hr1 hr3
+      simp only [Int.zero_mul, Int.mul_zero, Int.zero_add, Int.add_zero] at hr1 hr3
+      have hr1' : a.getD 0 0 * a.getD 1 0 + a.getD 4 0 * a.getD 5 0 = 0 := by
+        rw [← hy0, ← hy1, ← hy4, ← hy5]; omega
+      have hr3' : a.getD 1 0 * a.getD 4 0 + a.getD 5 0 * a.getD 0 0 = 0 := by
+        rw [← hy0, ← hy1, ← hy4, ← hy5]; omega
+      exact order16_caseB_impossible h hn e0 e1 e4 e5 h2_neg h3_neg h6_neg h7_neg hr1' hr3'
+
 end BarkerFrontier

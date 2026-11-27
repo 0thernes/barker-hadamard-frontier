@@ -21,6 +21,7 @@ from barker_frontier import (  # noqa: E402
     run_endpoints,
     verify_even_coset_balance,
     verify_odd_laws,
+    verify_quotient_folding,
 )
 
 
@@ -39,7 +40,8 @@ def main() -> int:
         elif n > 2:
             verify_even_coset_balance(seq)
             se, so = even_odd_coset_sums(seq)
-            extra = f" | Circulant Hadamard={ch} | cosets=({se},{so})"
+            qf = verify_quotient_folding(seq, 2)
+            extra = f" | Circulant Hadamard={ch} | cosets=({se},{so}) | T1g(d=2)={qf}"
         print(f"n={n:2d}: max|C_k|={max_nontrivial_autocorrelation(seq)} | C_k={ac}{extra}")
 
     sharp_max = max_nontrivial_autocorrelation(SHARPNESS_BOUND2_SEQ15)

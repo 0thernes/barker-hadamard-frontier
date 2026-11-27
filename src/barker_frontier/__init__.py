@@ -17,10 +17,12 @@ from barker_frontier.core import (
     is_pm_one,
     max_nontrivial_autocorrelation,
     periodic_autocorrelation,
+    quotient_coset_sums,
     reverse_seq,
     run_endpoints,
     verify_even_coset_balance,
     verify_odd_laws,
+    verify_quotient_folding,
 )
 
 __version__ = "1.0.0"
@@ -41,8 +43,10 @@ __all__ = [
     "is_pm_one",
     "max_nontrivial_autocorrelation",
     "periodic_autocorrelation",
+    "quotient_coset_sums",
     "reverse_seq",
     "run_endpoints",
     "verify_even_coset_balance",
     "verify_odd_laws",
+    "verify_quotient_folding",
 ]

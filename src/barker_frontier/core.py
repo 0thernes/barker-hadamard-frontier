@@ -110,6 +110,27 @@ def even_odd_coset_sums(seq: Sequence[int]) -> tuple[int, int]:
     return s_even, s_odd
 
 
+def quotient_coset_sums(seq: Sequence[int], d: int) -> tuple[int, ...]:
+    """Return the d-coset folded sums c_r = sum_{q=0}^{n/d-1} a[q*d + r] (Lean `cosetSum`, `T1g`)."""
+    n = len(seq)
+    if d <= 0 or n % d != 0:
+        raise ValueError(f"divisor d={d} must be positive and divide len(seq)={n}")
+    m = n // d
+    return tuple(sum(seq[q * d + r] for q in range(m)) for r in range(d))
+
+
+def verify_quotient_folding(seq: Sequence[int], d: int) -> tuple[int, ...]:
+    """Assert T1g (`circulant_hadamard_quotient_folding`) for divisor d | n and return c_0..c_{d-1}."""
+    n = len(seq)
+    if not is_int_circulant_hadamard(seq):
+        raise ValueError("verify_quotient_folding requires an integer Circulant Hadamard sequence")
+    c = quotient_coset_sums(seq, d)
+    assert sum(x * x for x in c) == n
+    for s in range(1, d):
+        assert sum(c[r] * c[(r + s) % d] for r in range(d)) == 0
+    return c
+
+
 def run_endpoints(seq: Sequence[int]) -> list[int]:
     """Return exact Schmidt-Willms run endpoints [s_0=0, s_1, ..., s_r=n] (Lean `runEnd`)."""
     n = len(seq)

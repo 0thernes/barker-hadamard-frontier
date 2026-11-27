@@ -20,11 +20,31 @@ fn main() {
         match args[i].as_str() {
             "--max-barker-n" => {
                 i += 1;
-                max_barker_n = args[i].parse().expect("valid integer for --max-barker-n");
+                if i >= args.len() {
+                    eprintln!("Missing value for --max-barker-n (expected 0..=28)");
+                    std::process::exit(2);
+                }
+                match args[i].parse::<usize>() {
+                    Ok(v) if v <= 28 => max_barker_n = v,
+                    _ => {
+                        eprintln!("Invalid --max-barker-n: {} (expected 0..=28)", args[i]);
+                        std::process::exit(2);
+                    }
+                }
             }
             "--max-ch-n" => {
                 i += 1;
-                max_ch_n = args[i].parse().expect("valid integer for --max-ch-n");
+                if i >= args.len() {
+                    eprintln!("Missing value for --max-ch-n (expected 0..=24)");
+                    std::process::exit(2);
+                }
+                match args[i].parse::<usize>() {
+                    Ok(v) if v <= 24 => max_ch_n = v,
+                    _ => {
+                        eprintln!("Invalid --max-ch-n: {} (expected 0..=24)", args[i]);
+                        std::process::exit(2);
+                    }
+                }
             }
             "--json" => json_mode = true,
             "--verify-all" => {

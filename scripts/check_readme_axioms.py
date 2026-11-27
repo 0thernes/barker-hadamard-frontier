@@ -12,8 +12,8 @@ import re
 import sys
 from pathlib import Path
 
-PERMITTED_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
-FORBIDDEN_TOKENS = ("sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler", "_native")
+PERMITTED_AXIOMS = {"propext", "Quot.sound"}
+FORBIDDEN_TOKENS = ("sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler", "_native", "Classical.choice")
 
 
 def main() -> int:

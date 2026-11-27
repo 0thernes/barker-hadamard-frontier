@@ -37,7 +37,7 @@ jobs:
           lake build
           lake build PalomarChallenge
 
-      - name: Audit axioms (32/32 strictly within propext, Classical.choice, Quot.sound)
+      - name: Audit axioms (40/40 strictly within propext, Quot.sound; zero Classical.choice)
         working-directory: lean
         run: |
           lake env lean VerifyAxioms.lean > ../results/ci_lean_axioms.txt
@@ -51,7 +51,7 @@ jobs:
           lake env leanchecker --fresh PalomarSolution
           lake env leanchecker-paranoid --fresh PalomarSolution
 
-      - name: Replay all 17 Palomar targets across all 6 independent kernels
+      - name: Replay all 19 Palomar targets across all 6 independent kernels
         working-directory: lean
         run: |
           lake check --paranoid
@@ -173,8 +173,9 @@ jobs:
           python3 scripts/stamp_timestamps.py --verify --negative-test
           sha256sum dist/Donahue_2026_barker_hadamard_frontier.pdf dist/arxiv_submission.tar.gz MANIFEST.sha256 data/MANIFEST.sha256.tsr data/MANIFEST.sha256.ots > SHA256SUMS
           cat SHA256SUMS
-      - name: Generate SLSA build provenance attestation
+      - name: Generate SLSA build provenance attestation (public repositories)
         if: github.event_name == 'push'
+        continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |

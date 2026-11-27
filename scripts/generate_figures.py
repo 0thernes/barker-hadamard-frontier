@@ -226,8 +226,8 @@ def make_fig4_tcb_architecture() -> None:
             facecolor=fc, edgecolor=ec, linewidth=1.4, zorder=3
         )
         ax.add_patch(rect)
-        ax.text(x + w / 2, y + h - 0.28, title, ha="center", va="top", fontsize=9.2, fontweight="bold", color=ec, zorder=4)
-        ax.text(x + w / 2, y + h / 2 - 0.14, body, ha="center", va="center", fontsize=8.0, color=OI_DARK, zorder=4)
+        ax.text(x + w / 2, y + h - 0.18, title, ha="center", va="top", fontsize=9.1, fontweight="bold", color=ec, zorder=4)
+        ax.text(x + w / 2, y + h / 2 - 0.16, body, ha="center", va="center", fontsize=7.8, color=OI_DARK, zorder=4)
 
     def arrow(x1: float, y1: float, x2: float, y2: float, col: str = OI_DARK) -> None:
         ax.annotate(
@@ -238,38 +238,38 @@ def make_fig4_tcb_architecture() -> None:
 
     # Row 1: Pillars 1 & 2
     box(0.3, 4.25, 3.3, 1.52, "Pillar 1: Even & Hadamard",
-        "PeriodicEven.lean (T1a-T1f)\nR_u = n (mod 4), 4|n, M^T M = nI\nn = 4u^2, S_even*S_odd = 0\nAxioms: [propext, Quot.sound]",
+        "PeriodicEven.lean (T1a-T1h)\n4|n, M^T M=nI, n=4u^2, S_e*S_o=0\nd-Quotient Folding & n != 16\nAxioms: [propext, Quot.sound]",
         "#EEF6FB", OI_BLUE)
     box(4.2, 4.25, 3.6, 1.52, "Pillar 2: Odd Classification",
-        "OddSymmetry + OddClassification\n(T2a-T2f): Skew, Doubling,\n2s_e-3 <= n <= s_1+s_e+1\nAll odd n in {1,3,5,7,11,13}",
+        "OddSymmetry + OddClassification\n(T2a-T2f): Skew, Doubling,\n2s_e-3 <= n <= s_1+s_e+1 -> n<=13\nAxioms: [propext, Quot.sound]",
         "#EDF8F4", OI_GREEN)
     box(8.4, 4.25, 3.3, 1.52, "Non-Vacuity & Sharpness",
-        "WitnessesAndAdversarial.lean\nAll 8 Barker + 2 CH witnesses\nRefutes n<=12, CH<=3, n=6..24\nSharpness n=15 (|C_k|<=2)",
+        "WitnessesAndAdversarial.lean\nAll 8 Barker + 2 CH + T1g witnesses\nRefutes n<=12, CH<=3, 14<=n<=35\nSharpness n=15 (|C_k|<=2)",
         "#FDF3EB", OI_VERM)
 
     # Row 2: Pillar 3 & Upstream Bridge
     oi_deep_purple = "#7E22CE"
-    box(1.1, 2.15, 4.5, 1.42, "Pillar 3: Kernel-Checked Reduction (T3a-T3d)",
-        "Reduction.lean + FormalConjecturesBridge.lean\nH_CirculantHadamard -> UpstreamBarkerConjecture\nUnconditional n>13 filter; pinned commit 9097e2f90e66",
+    box(0.75, 2.15, 4.95, 1.42, "Pillar 3: Kernel-Checked Reduction (T3a-T3d)",
+        "Reduction.lean + FormalConjecturesBridge.lean\nH_CirculantHadamard -> UpstreamBarkerConjecture\nUnconditional n>13 -> n=4u^2>=36 (9097e2f90e66)",
         "#F5F0F9", oi_deep_purple)
-    box(6.5, 2.15, 4.8, 1.42, "Palomar Comparator Contract (17 Targets)",
-        "Challenge.lean / Solution.lean / comparator.json\nPalomarChallenge (excluded) vs PalomarSolution\n32 audited declarations; 0 sorry, 0 _native",
+    box(6.45, 2.15, 5.05, 1.42, "Palomar Comparator Contract (19 Targets)",
+        "Challenge.lean / Solution.lean / comparator.json\nPalomarChallenge (excluded) vs PalomarSolution\n40/40 decls [propext, Quot.sound] (0 Classical.choice)",
         "#F8FAFC", OI_DARK)
 
     # Row 3: Six-Kernel + 4-Language Verification Base
-    box(0.3, 0.25, 5.55, 1.22, "6 Independent Lean 4.35.0 Proof Kernels",
+    box(0.3, 0.25, 5.55, 1.25, "6 Independent Lean 4.35.0 Proof Kernels",
         "lean | leanchecker --fresh | leanchecker-paranoid\ncon-leche --verified | con-ron --verified | nanoda_bin\n+ live negative tamper rejection (Ubuntu bwrap CI)",
         "#EEF6FB", OI_BLUE)
-    box(6.35, 0.25, 5.35, 1.22, "4-Language Differential & Cryptographic Provenance",
+    box(6.35, 0.25, 5.35, 1.25, "4-Language Differential & Cryptographic Provenance",
         "Rust (#![forbid(unsafe_code)], n<=24) | ISO C11 (100k fuzz)\nPython exact + Hypothesis + Mutation | DigiCert RFC 3161\n+ 3-Calendar Bitcoin OpenTimestamps + SHA-256",
         "#EDF8F4", OI_GREEN)
 
     arrow(1.95, 4.13, 2.65, 3.69, OI_BLUE)
     arrow(6.0, 4.13, 4.35, 3.69, OI_GREEN)
-    arrow(5.72, 2.86, 6.38, 2.86, oi_deep_purple)
+    arrow(5.82, 2.86, 6.33, 2.86, oi_deep_purple)
     arrow(10.05, 4.13, 9.35, 3.69, OI_VERM)
-    arrow(7.7, 2.03, 3.8, 1.59, OI_BLUE)
-    arrow(9.0, 2.03, 9.0, 1.59, OI_GREEN)
+    arrow(7.7, 2.03, 3.8, 1.62, OI_BLUE)
+    arrow(9.0, 2.03, 9.0, 1.62, OI_GREEN)
 
     ax.set_title(
         "Sovereign Zero-Mathlib Verification Architecture (barker-hadamard-frontier v1.0.0)",
@@ -286,11 +286,11 @@ def write_social_preview() -> None:
   <text x="88" y="132" font-family="Georgia, serif" font-size="44" font-weight="700" fill="#F8FAFC">barker-hadamard-frontier</text>
   <text x="88" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#38BDF8">Zero-Mathlib Lean 4.35.0 Six-Kernel Formalization (v1.0.0)</text>
   <text x="88" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Complete Odd-Length Barker Classification: n ∈ {1, 3, 5, 7, 11, 13} (T2a–T2f)</text>
-  <text x="88" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Even-Length Circulant Hadamard, Square Law n = 4u² &amp; 2-Coset Balance (T1a–T1f)</text>
-  <text x="88" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Kernel-Checked Reduction: H_CirculantHadamard → UpstreamBarkerConjecture (T3a–T3d)</text>
-  <text x="88" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• 17 Palomar Targets · 6 Independent Kernels · Rust (n≤24) + ISO C11 (100k fuzz) + Python</text>
+  <text x="88" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Circulant Hadamard n = 4u², 2-Coset Balance, d-Folding &amp; n ≠ 16 (T1a–T1h)</text>
+  <text x="88" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Unconditional n &gt; 13 ⇒ n = 4u² ≥ 36 &amp; Reduction H_CH → UpstreamBarker (T3a–T3d)</text>
+  <text x="88" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• 19 Palomar Targets · 6 Independent Kernels · Rust (n≤24) + ISO C11 (100k fuzz) + Python</text>
   <rect x="88" y="438" width="1104" height="2" fill="#334155"/>
-  <text x="88" y="492" font-family="Consolas, monospace" font-size="20" fill="#34D399">Axioms: [propext, Classical.choice, Quot.sound] (22/32 decls zero Classical.choice)</text>
+  <text x="88" y="492" font-family="Consolas, monospace" font-size="20" fill="#34D399">Axioms: 40/40 decls strictly [propext, Quot.sound] — 100% ZERO Classical.choice!</text>
   <text x="88" y="542" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#94A3B8">Alexander Stephen Donahue · Independent Researcher · ORCID 0009-0006-8168-9648 · Not peer reviewed</text>
 </svg>
 """

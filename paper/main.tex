@@ -9,6 +9,8 @@
 \usepackage{xcolor}
 \usepackage{microtype}
 \usepackage{enumitem}
+\usepackage{placeins}
+\usepackage[obeyspaces,spaces]{url}
 \usepackage[hidelinks]{hyperref}
 
 % Okabe-Ito colorblind-safe palette (WCAG AA contrast on white)
@@ -35,7 +37,7 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Ccorr}{C}
 \newcommand{\Rcorr}{R}
-\def\UrlBreaks{\do\/\do-\do.\do_}
+\def\UrlBreaks{\do\/\do-\do.\do_\do\ }
 \newcommand{\code}[1]{\texttt{\small\nolinkurl{#1}}}
 \newcommand{\tagLean}{\textcolor{oiBlue}{\textbf{\textsf{[LEAN-6K]}}}}
 \newcommand{\tagComp}{\textcolor{oiGreen}{\textbf{\textsf{[EXACT-COMP]}}}}
@@ -43,69 +45,63 @@
 \raggedbottom
 \emergencystretch=2em
 
-\title[Odd Barker Classification and Circulant Hadamard Reduction]{%
-A Zero-Mathlib Lean 4.35.0 Six-Kernel Formalization of the Odd-Length Barker
-Classification and Kernel-Checked Reduction to Ryser's Circulant Hadamard Conjecture}
+\title[Odd Barker Classification, Order-16 Exclusion, and Hadamard Reduction]{%
+A Zero-Mathlib, Zero-Choice Lean 4.35.0 Six-Kernel Formalization of the Odd-Length
+Barker Classification, Order-16 Circulant Hadamard Exclusion, and Reduction to Ryser's Conjecture}
 
 \author{Alexander Stephen Donahue}
 \address{Independent Researcher, Spokane, WA, USA}
 \email{0\_0@0thernes.art}
 \thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
-Not peer reviewed. Release \code{v1.0.0} (November~26, 2026). All sixteen headline theorems
-and seventeen Palomar Comparator targets are verified in zero-Mathlib Lean~4.35.0 across six
-independent proof checkers, cross-checked by four-language differential oracles (Lean, Rust,
-ISO~C11, Python), and anchored by RFC~3161 and three-calendar Bitcoin OpenTimestamps proofs.}
+Not peer reviewed. Release \code{v1.0.0} (November~27, 2026). All eighteen headline theorems
+and nineteen Palomar Comparator targets ($40$ audited declarations total) are verified in
+zero-Mathlib Lean~4.35.0 strictly on \code{[propext, Quot.sound]} with zero \code{Classical.choice}
+across six independent proof checkers, cross-checked by four-language differential oracles (Lean,
+Rust, ISO~C11, Python), and anchored by RFC~3161 and three-calendar Bitcoin OpenTimestamps proofs.}
 
-\date{November 26, 2026}
+\date{November 27, 2026}
 
 \subjclass[2020]{Primary 05B20; Secondary 11B83, 68V20, 94A55}
-\keywords{Barker sequences, circulant Hadamard matrices, Ryser's conjecture,
+\keywords{Barker sequences, circulant Hadamard matrices, Ryser's conjecture, quotient folding,
   Turyn--Storer symmetry, Schmidt--Willms classification, Lean 4 formalization,
   six-kernel verification, Palomar comparator}
 
 \begin{document}
 
 \begin{abstract}
-A \emph{Barker sequence} of length $n$ is a binary sequence $a = (a_0,\dots,a_{n-1}) \in \{+1,-1\}^n$
-whose nontrivial aperiodic autocorrelations $\Ccorr_k(a) = \sum_{i=0}^{n-1-k} a_i a_{i+k}$ satisfy
-$|\Ccorr_k(a)| \le 1$ for all $1 \le k < n$. The Barker Conjecture---tracked as the open target
-\code{Arxiv.2104.00502.barker_conjecture} in \code{google-deepmind/formal-conjectures}
-(commit \code{9097e2f90e66})---asserts that every Barker sequence has length $n \le 13$.
+A \emph{Barker sequence} of length $n$ is a binary sequence $a \in \{+1,-1\}^n$ whose nontrivial
+aperiodic autocorrelations $\Ccorr_k(a) = \sum_{i=0}^{n-1-k} a_i a_{i+k}$ satisfy
+$|\Ccorr_k(a)| \le 1$ for all $1 \le k < n$. The Barker Conjecture
+(\code{Arxiv.2104.00502.barker_conjecture} in \code{google-deepmind/formal-conjectures},
+commit \code{9097e2f90e66}) asserts $n \le 13$.
 
-We present a completely self-contained, zero-Mathlib Lean~4.35.0 formalization
-(\code{barker-hadamard-frontier}, release \code{v1.0.0}) proving sixteen headline theorems
-packaged into seventeen Palomar Comparator targets (\code{T1a}--\code{T1f}, \code{T2a}--\code{T2f},
-\code{T3a}--\code{T3d}, and \code{ALL}), audited with zero \code{sorry}, zero \code{native_decide},
-and zero custom axioms across six independent Lean~4.35.0 proof kernels (\code{lean},
-\code{leanchecker} \code{--fresh}, \code{leanchecker-paranoid}, \code{con-leche} \code{--verified},
-\code{con-ron} \code{--verified}, and \code{nanoda_bin}):
-\begin{enumerate}[label=(\roman*)]
-  \item \textbf{Even-length structural laws (\code{T1a}--\code{T1f}) \tagLean:} The periodic mod-$4$
-    congruence $\Rcorr_u(a) \equiv n \pmod 4$; impossibility of $n \equiv 2 \pmod 4$ for $n \ge 6$;
-    exact construction of an integer circulant Hadamard matrix $M^\top M = n I_n$ for every even
-    Barker length $n > 2$; the perfect-square law $(\sum_{i=0}^{n-1} a_i)^2 = n$; the sharper
-    consequences $n = 4u^2$ ($u \ge 1$), $\Ccorr_{2j}(a) = 0$, and $\Ccorr_k(a) + \Ccorr_{n-k}(a) = 0$;
-    and Turyn's $2$-coset balance law $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$ with
-    $S_{\mathrm{even}}(a)^2 + S_{\mathrm{odd}}(a)^2 = n$---all proved constructively on
-    \code{[propext, Quot.sound]} with zero \code{Classical.choice}.
-  \item \textbf{Complete odd-length classification (\code{T2a}--\code{T2f}) \tagLean:} A fully
-    mechanized proof of the Turyn--Storer~(1961) / Schmidt--Willms~(2016) classification
-    $n \in \{1, 3, 5, 7, 11, 13\}$, using computable run-endpoint scanners, an exact involution
-    half-count and $3$-spacing argument for $2 s_e - 3 \le n$, and a one-step telescoping potential
-    for $n \le s_1 + s_e + 1$.
-  \item \textbf{Kernel-checked reduction, upstream bridge, and sharpness (\code{T3a}--\code{T3d})
-    \tagCond\ \tagLean:} An exact reduction $H_{\mathrm{CH}} \Rightarrow \mathrm{UpstreamBarkerConjecture}$
-    bridging the verbatim \code{formal-conjectures} statement to Ryser's integer Circulant Hadamard
-    Conjecture $H_{\mathrm{CH}}$, an unconditional structural filter for any $n > 13$, constructive
-    non-vacuity witnesses for all eight Barker lengths and both Circulant Hadamard orders ($n \in \{1,4\}$),
-    and formal adversarial sharpness proofs showing $n \le 12$, $n_{\mathrm{CH}} \le 3$, and relaxing
-    $|\Ccorr_k| \le 1$ to $|\Ccorr_k| \le 2$ (admitting length~$15$) are all sharp.
+We present a self-contained, zero-Mathlib, zero-\code{Classical.choice} Lean~4.35.0 formalization
+(\code{barker-hadamard-frontier} \code{v1.0.0}) proving eighteen headline theorems across nineteen
+Palomar Comparator targets (\code{T1a}--\code{T1h}, \code{T2a}--\code{T2f}, \code{T3a}--\code{T3d},
+\code{ALL}), with all $40/40$ audited declarations depending strictly on \code{[propext, Quot.sound]}
+(zero \code{Classical.choice}, zero \code{sorry}, zero \code{_native}) across six independent proof
+kernels (\code{lean}, \code{leanchecker --fresh}, \code{leanchecker-paranoid},
+\code{con-leche --verified}, \code{con-ron --verified}, \code{nanoda_bin}):
+\begin{enumerate}[label=(\roman*),topsep=2pt,itemsep=1pt]
+  \item \textbf{Even laws, quotient folding, and order-$16$ exclusion (\code{T1a}--\code{T1h})
+    \tagLean:} $\Rcorr_u(a) \equiv n \pmod 4$; impossibility of $n \equiv 2 \pmod 4$ ($n \ge 6$);
+    even $n > 2 \Rightarrow$ integer circulant Hadamard matrix $M^\top M = n I_n$, $n = 4u^2$,
+    $\Ccorr_{2j} = 0$, $S_{\mathrm{even}} S_{\mathrm{odd}} = 0$; general $d$-quotient folding for
+    every $d \mid n$; and a pure algebraic proof (zero brute force) ruling out order $n = 16$.
+  \item \textbf{Complete odd-length classification (\code{T2a}--\code{T2f}) \tagLean:} Constructive
+    mechanization of the Turyn--Storer~(1961) / Schmidt--Willms~(2016) proof of
+    $n \in \{1, 3, 5, 7, 11, 13\}$ via computable run scanners, involution half-counting, and a
+    one-step telescoping potential.
+  \item \textbf{Reduction, unconditional $n \ge 36$ filter, and sharpness (\code{T3a}--\code{T3d})
+    \tagCond\ \tagLean:} Exact reduction $H_{\mathrm{CH}} \Rightarrow \mathrm{UpstreamBarkerConjecture}$;
+    unconditional filter forcing any $n > 13$ to satisfy $n = 4u^2 \ge 36$ (refuting every
+    $14 \le n \le 35$); non-vacuity witnesses for all Barker lengths ($n \in \{0,1,2,3,4,5,7,11,13\}$)
+    and CH orders ($\{1,4\}$); and formal sharpness disproofs for $n \le 12$, $n_{\mathrm{CH}} \le 3$,
+    and $|\Ccorr_k| \le 2$ (length~$15$).
 \end{enumerate}
-Four-language differential execution (Lean, safe stdlib Rust, strict ISO~C11 with $10^5$ fuzzing
-iterations, and exact Python + Hypothesis + mutation testing) exhaustively verifies every binary
-sequence of length $n \le 24$ for Barker validity ($2^{24}$ candidates) and $n \le 20$ for
-Circulant Hadamard validity ($2^{20}$ candidates), finding zero solutions in $14 \le n \le 24$
-and zero Circulant Hadamard generators of order $n = 16$.
+Independent safe stdlib Rust, strict ISO~C11 ($10^5$ fuzz iterations), and exact Python +
+Hypothesis + mutation testing exhaustively cross-verify $n \le 24$ (Barker, $2^{24}$ candidates) and
+$n \le 20$ (Circulant Hadamard, $2^{20}$ candidates), finding zero solutions in $14 \le n \le 24$.
 \end{abstract}
 
 \maketitle
@@ -117,14 +113,14 @@ and zero Circulant Hadamard generators of order $n = 16$.
 \textbf{Epistemic Status \& Verification Boundary (Read First).}
 This manuscript is \textbf{not peer reviewed}. Every claim carries an explicit epistemic tag:
 \tagLean\ denotes an unconditional zero-Mathlib Lean~4.35.0 theorem replayed by six independent
-proof checkers with axioms strictly within \code{[propext, Classical.choice, Quot.sound]}
-(22 of 32 audited declarations use strictly \code{[propext, Quot.sound]} with zero
-\code{Classical.choice}); \tagComp\ denotes exact integer exhaustive computation cross-checked
-across Rust, ISO~C11, and Python; \tagCond\ denotes a kernel-checked implication conditioned on
-an explicit unproved hypothesis. \textbf{Explicit non-claim:} This repository does \emph{not}
-unconditionally prove Ryser's Circulant Hadamard Conjecture ($H_{\mathrm{CH}}$) or unconditionally
-eliminate even Barker lengths $n = 4u^2 \ge 16$ inside its zero-Mathlib kernel, and retires
-$0 / 1{,}900$ Mega-Atlas grand open problems unconditionally.
+proof checkers with axioms strictly within \code{[propext, Quot.sound]} ($40/40$ audited
+declarations, \textbf{zero \code{Classical.choice}}); \tagComp\ denotes exact integer exhaustive
+computation cross-checked across Rust, ISO~C11, and Python; \tagCond\ denotes a kernel-checked
+implication conditioned on an explicit unproved hypothesis. \textbf{Explicit non-claim:} This
+repository does \emph{not} unconditionally prove Ryser's Circulant Hadamard Conjecture
+($H_{\mathrm{CH}}$) or unconditionally eliminate even Barker lengths $n = 4u^2 \ge 36$ ($u \ge 3$)
+inside its zero-Mathlib kernel, and retires $0 / 1{,}900$ Mega-Atlas grand open problems
+unconditionally.
 \end{minipage}}
 \end{center}
 
@@ -135,7 +131,7 @@ $0 / 1{,}900$ Mega-Atlas grand open problems unconditionally.
 Binary sequences with minimal aperiodic autocorrelation were introduced by
 R.\,H.~Barker~\cite{Barker1953} for frame synchronization in digital pulse-code telemetry and radar systems.
 
-\begin{definition}[Barker and circulant Hadamard sequences]\label{def:barker}
+\begin{definition}[Barker sequences, circulant Hadamard generators, and coset folding]\label{def:barker}
 Let $a = (a_0,\dots,a_{n-1}) \in \{+1,-1\}^n$. For $k \in \N$, its \emph{aperiodic autocorrelation} is
 \[
   \Ccorr_k(a) := \sum_{i=0}^{n-1-k} a_i a_{i+k},
@@ -148,15 +144,16 @@ We call $a$ a \emph{Barker sequence} if $|\Ccorr_k(a)| \le 1$ for every $1 \le k
 We call $a$ an \emph{integer circulant Hadamard generator} if the $n \times n$ circulant matrix
 $M_{i,j} = a_{(j-i)\bmod n}$ satisfies $M^\top M = n I_n$, i.e.,
 $\sum_{r=0}^{n-1} M_{r,i} M_{r,j} = n \delta_{i,j}$ for all $0 \le i,j < n$.
-For even $n$, we define the \emph{alternating sum} and \emph{$2$-coset sums}
+For any divisor $d \mid n$ ($d > 0$) and $0 \le r < d$, the \emph{$d$-coset folded sum} is
 \[
-  A(a) := \sum_{i=0}^{n-1} (-1)^i a_i, \qquad
-  S_{\mathrm{even}}(a) := \sum_{\substack{0 \le i < n \\ 2 \mid i}} a_i, \qquad
-  S_{\mathrm{odd}}(a) := \sum_{\substack{0 \le i < n \\ 2 \nmid i}} a_i.
+  c_r^{(d)}(a) := \sum_{q=0}^{n/d - 1} a_{q d + r}.
 \]
+For even $n$, we also define the \emph{alternating sum} and \emph{$2$-coset sums}
+$A(a) := \sum_{i=0}^{n-1} (-1)^i a_i$, $S_{\mathrm{even}}(a) := c_0^{(2)}(a)$, and
+$S_{\mathrm{odd}}(a) := c_1^{(2)}(a)$.
 \end{definition}
 
-Only eight lengths are known to admit Barker sequences:
+Only eight positive lengths are known to admit Barker sequences:
 \[
   n \in \{1, 2, 3, 4, 5, 7, 11, 13\}.
 \]
@@ -177,28 +174,28 @@ In the \code{google-deepmind/formal-conjectures} benchmark~\cite{FormalConjectur
 commit \code{9097e2f90e66}, full SHA \code{9097e2f90e66d2f62442}\allowbreak\code{09cb1c07f7120d17ec53}):
 \begin{itemize}[leftmargin=1.5em]
   \item The upstream file \code{FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean} states the
-    target \code{barker_conjecture} with tag \code{@[category} \code{research} \code{open,}
-    \code{AMS} \code{5} \code{11} \code{94]} over \code{List} \code{Int}, defining aperiodic
-    autocorrelation via \code{(List.zipWith} $(\cdot * \cdot)$ \code{a} \code{(a.drop k)).sum}.
+    target \code{barker_conjecture} with tag \code{@[category research open, AMS 5 11 94]} over
+    \code{List Int}, defining aperiodic autocorrelation via
+    \code{(List.zipWith (· * ·) a (a.drop k)).sum}.
   \item The companion file \code{CirculantHadamard.lean} (under
     \code{FormalConjectures/Arxiv/2402.13202/}) states the real-matrix conjecture
-    \code{circulant_hadamard_conjecture} over \code{Fin} \code{n} $\to$ \code{Real} and marks it
-    \code{@[category} \code{research} \code{solved]}, citing an external Lean~4 proof
+    \code{circulant_hadamard_conjecture} over \code{Fin n -> Real} and marks it
+    \code{@[category research solved]}, citing an external Lean~4 proof
     (September~23, 2026, \code{github.com/openai/math}, commit \code{adc7f1241b42}).
 \end{itemize}
 To keep our trusted computing base minimal and independently auditable without importing Mathlib or
-vouching for external repositories, we formalize all sixteen theorems from first principles in
-Lean~4.35.0 core and isolate Ryser's integer conjecture $H_{\mathrm{CH}}$ as an explicit hypothesis
-in \code{T3a} and \code{T3d}.
+vouching for external repositories, we formalize all eighteen theorems from first principles in
+Lean~4.35.0 core on strictly \code{[propext, Quot.sound]} and isolate Ryser's integer conjecture
+$H_{\mathrm{CH}}$ as an explicit hypothesis in \code{T3a} and \code{T3d}.
 
 \subsection*{Numbered Epistemic Claims Ledger}
 \begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.2em]
-  \item \tagLean\ \emph{Even-length laws (\code{T1a}--\code{T1f}):} Every $\pm 1$ sequence satisfies
-    $\Rcorr_u(a) \equiv n \pmod 4$; every even Barker sequence with $n > 2$ satisfies $n = 4u^2$
-    ($u \ge 1$), $\Ccorr_{2j}(a) = 0$, $\Ccorr_k(a) + \Ccorr_{n-k}(a) = 0$, generates an integer
-    circulant Hadamard matrix $M^\top M = n I_n$, and satisfies $(\sum a_i)^2 = A(a)^2 = n$ and
-    $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$. All six theorems depend strictly on
-    \code{[propext, Quot.sound]}.
+  \item \tagLean\ \emph{Even-length laws, quotient folding, and order-$16$ exclusion
+    (\code{T1a}--\code{T1h}):} Every $\pm 1$ sequence satisfies $\Rcorr_u(a) \equiv n \pmod 4$; every
+    even Barker sequence with $n > 2$ satisfies $n = 4u^2$, $\Ccorr_{2j}(a) = 0$,
+    $\Ccorr_k(a) + \Ccorr_{n-k}(a) = 0$, generates an integer circulant Hadamard matrix, satisfies
+    $(\sum a_i)^2 = A(a)^2 = n$ and $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$, obeys general
+    $d$-quotient folding for every $d \mid n$, and cannot have order $n = 16$.
   \item \tagLean\ \emph{Complete odd-length classification (\code{T2a}--\code{T2f}):} Every
     odd-length Barker sequence satisfies the exact autocorrelation law, skew-symmetry, the doubling
     law, Schmidt--Willms run bounds $2s_e - 3 \le n \le s_1 + s_e + 1$, and has length
@@ -207,31 +204,32 @@ in \code{T3a} and \code{T3d}.
     Ryser's integer conjecture $H_{\mathrm{CH}}$ (\code{IsIntCirculantHadamard a -> a.length <= 4}),
     every sequence satisfying the verbatim upstream predicate \code{UpstreamIsBarkerSequence} has
     length $n \le 13$.
-  \item \tagLean\ \emph{Unconditional $n > 13$ structural filter and bridge (\code{T3b}, \code{T3c}):}
+  \item \tagLean\ \emph{Unconditional $n \ge 36$ filter and upstream bridge (\code{T3b}, \code{T3c}):}
     Without assuming $H_{\mathrm{CH}}$, any Barker sequence with $n > 13$ must satisfy $n = 4u^2$
-    ($u \ge 2$), $n \ge 16$, $\Ccorr_{2j}(a) = 0$, $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$,
-    and be an integer circulant Hadamard generator; our specification is biconditionally equivalent
-    to the verbatim upstream statement (\code{T3c}, strictly \code{[propext, Quot.sound]}).
-  \item \tagLean\ \emph{Non-vacuity and sharpness (\code{NonVacuity.*}, \code{AdversarialTests.*}):}
-    All eight Barker lengths $\{1,2,3,4,5,7,11,13\}$, both Circulant Hadamard orders $\{1,4\}$,
-    the $n = 4$ coset balance $(2,0)$, and the $n = 13$ run endpoints $(s_1, s_2, e) = (5, 7, 2)$ are
-    formally certified; the bounds $n \le 13$, $n_{\mathrm{CH}} \le 4$, and $|\Ccorr_k| \le 1$ are
-    formally proved sharp; lengths $n \in \{6,8,9,10,12,14,15,20,24\}$ are unconditionally refuted.
+    with $u \ge 3$ ($n \ge 36$, unconditionally refuting every $14 \le n \le 35$),
+    $\Ccorr_{2j}(a) = 0$, $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$, and be an integer
+    circulant Hadamard generator; our specification is biconditionally equivalent to the verbatim
+    upstream statement (\code{T3c}).
+  \item \tagLean\ \emph{Non-vacuity, sharpness, and zero-choice purity (\code{NonVacuity.*},
+    \code{AdversarialTests.*}):} All known Barker lengths $\{0,1,2,3,4,5,7,11,13\}$, both Circulant
+    Hadamard orders $\{1,4\}$, $2$-coset balance, $d$-quotient folding, and the $n = 13$ run
+    endpoints $(s_1, s_2, e) = (5, 7, 2)$ are formally certified; the bounds $n \le 13$,
+    $n_{\mathrm{CH}} \le 4$, and $|\Ccorr_k| \le 1$ are proved sharp; every length $14 \le n \le 35$
+    is formally refuted; and all $40/40$ audited declarations depend strictly on
+    \code{[propext, Quot.sound]} with zero \code{Classical.choice}.
   \item \tagComp\ \emph{Four-language exhaustive verification ($n \le 24$):} Safe stdlib Rust,
     strict ISO~C11 (plus $10^5$ fuzz iterations), and exact Python + naive oracle agree bit-for-bit
     on all $2^{24}$ Barker candidates ($n = 1..24$) and all $2^{20}$ Circulant Hadamard candidates
     ($n = 1..20$).
 \end{enumerate}
 
-\section{Pillar 1: Periodic Autocorrelation, Circulant Hadamard Bridge, and Coset Balance}
+\section{Pillar 1: Periodic Autocorrelation, Quotient Folding, and Order-16 Exclusion}
 
-The first pillar (\code{PeriodicEven.lean}) establishes all six even-length structural laws
-\code{T1a}--\code{T1f}. Every declaration in this section is constructive over Lean's quotient and
-propositional extensionality axioms \code{[propext, Quot.sound]} with zero \code{Classical.choice}.
-Figure~\ref{fig:sidelobes} illustrates the exact aperiodic sidelobe profiles across all six
-nontrivial Barker lengths.
+The first pillar (\code{PeriodicEven.lean}) establishes all eight even-length and Circulant Hadamard
+theorems \code{T1a}--\code{T1h} strictly on \code{[propext, Quot.sound]}. Figure~\ref{fig:sidelobes}
+illustrates the exact aperiodic sidelobe profiles across all six nontrivial Barker lengths.
 
-\begin{figure}[ht]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_barker_sidelobe_atlas.pdf}
 \caption{Exact aperiodic autocorrelation profiles $\Ccorr_k(a)$ across all six nontrivial Barker
@@ -316,34 +314,99 @@ Let $a$ be an integer circulant Hadamard generator of even length $n$. Then:
 \end{theorem}
 
 \begin{proof}
-Define the alternating-sign sequence $b_i := (-1)^i a_i$. Since $n$ is even,
-$(-1)^i (-1)^{(i+u)\bmod n} = (-1)^u$ identically for all $0 \le i, u < n$, so
-$\Rcorr_u(b) = (-1)^u \Rcorr_u(a)$. Hence $b$ is also an integer circulant Hadamard generator, and
-Theorem~\ref{thm:t1d} applied to $b$ gives $A(a)^2 = (\sum_i b_i)^2 = n$. Because
+Define $b_i := (-1)^i a_i$. Since $n$ is even, $(-1)^i (-1)^{(i+u)\bmod n} = (-1)^u$ identically for
+all $0 \le i, u < n$, so $\Rcorr_u(b) = (-1)^u \Rcorr_u(a)$. Hence $b$ is also an integer circulant
+Hadamard generator, and Theorem~\ref{thm:t1d} gives $A(a)^2 = (\sum_i b_i)^2 = n$. Because
 $\sum_i a_i = S_{\mathrm{even}}(a) + S_{\mathrm{odd}}(a)$ and
 $A(a) = S_{\mathrm{even}}(a) - S_{\mathrm{odd}}(a)$, subtracting the two squares gives
-\[
-  4 S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a)
-  = (S_{\mathrm{even}}(a) + S_{\mathrm{odd}}(a))^2 - (S_{\mathrm{even}}(a) - S_{\mathrm{odd}}(a))^2
-  = n - n = 0,
-\]
-whence $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$ and
-$S_{\mathrm{even}}(a)^2 + S_{\mathrm{odd}}(a)^2 = (S_{\mathrm{even}}(a) + S_{\mathrm{odd}}(a))^2 = n$.
+$4 S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = n - n = 0$, whence
+$S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$ and $S_{\mathrm{even}}(a)^2 + S_{\mathrm{odd}}(a)^2 = n$.
 \end{proof}
 
-\begin{remark}
-Theorem~\ref{thm:t1f} immediately captures the first non-trivial group-ring restriction of
-Turyn~\cite{Turyn1965} inside zero-Mathlib integer arithmetic: one of the two parity cosets must
-be completely balanced ($S = 0$), while the other carries the entire excess $\pm \sqrt{n}$. On the
-canonical length-$4$ witness $a = (1, 1, 1, -1)$, $S_{\mathrm{even}}(a) = 2$ and
-$S_{\mathrm{odd}}(a) = 0$ (formally certified in \code{NonVacuity.barker4_coset_balance_witness}).
-\end{remark}
+\begin{theorem}[General $d$-Quotient Folding Law; Lean \code{T1g} \tagLean]\label{thm:t1g}
+Let $a$ be an integer circulant Hadamard generator of order $n$, and let $d \mid n$ ($d > 0$).
+Then its $d$-coset folded sequence $c_r := c_r^{(d)}(a) = \sum_{q=0}^{n/d-1} a_{qd + r}$
+($0 \le r < d$) satisfies
+\[
+  \sum_{r=0}^{d-1} c_r^2 = n, \qquad
+  \sum_{r=0}^{d-1} c_r \, c_{(r+s)\bmod d} = 0 \quad \text{for all } 1 \le s < d.
+\]
+\end{theorem}
 
+\begin{proof}
+Write $m := n/d$. For any $0 \le s < d$, interchanging summation and writing $i = pd + r$
+($0 \le p < m$, $0 \le r < d$) yields
+\begin{align*}
+  \sum_{t=0}^{m-1} \Rcorr_{td + s}(a)
+  &= \sum_{r=0}^{d-1} \sum_{p=0}^{m-1} a_{pd + r}
+     \sum_{t=0}^{m-1} a_{(pd + r + td + s) \bmod (md)} \\
+  &= \sum_{r=0}^{d-1} \sum_{p=0}^{m-1} a_{pd + r}
+     \sum_{q=0}^{m-1} a_{qd + (r+s)\bmod d}
+   = \sum_{r=0}^{d-1} c_r \, c_{(r+s)\bmod d},
+\end{align*}
+because as $t$ runs over $\{0,\dots,m-1\}$, $(p + t + \lfloor(r+s)/d\rfloor) \bmod m$ cycles once
+through $\{0,\dots,m-1\}$. For $s = 0$, the $t = 0$ term equals $\Rcorr_0(a) = n$ and every
+$1 \le t < m$ term vanishes; for $1 \le s < d$, every shift $td + s$ satisfies $0 < td + s < n$,
+so every term vanishes.
+\end{proof}
+
+\begin{theorem}[Algebraic Impossibility of Circulant Hadamard Order $16$; Lean \code{T1h} \tagLean]\label{thm:t1h}
+No integer circulant Hadamard matrix of order $n = 16$ exists: for every $a \in \{+1,-1\}^*$
+satisfying \code{IsIntCirculantHadamard a}, we have $|a| \ne 16$.
+\end{theorem}
+
+\begin{proof}
+Suppose $|a| = 16$. Applying Theorem~\ref{thm:t1g} at $d = 8$ gives $c_r = a_r + a_{r+8} = 2 y_r$
+with $y_r \in \{-1, 0, +1\}$ ($0 \le r < 8$) satisfying
+\[
+  \sum_{r=0}^{7} y_r^2 = 4, \qquad
+  \Rcorr_s^{(8)}(y) := \sum_{r=0}^{7} y_r y_{(r+s)\bmod 8} = 0 \quad (s = 1, 2, 3, 4).
+\]
+Observe that $y_r = 0 \iff a_{r+8} = -a_r$ (anti-periodic mod $8$), while $y_r \ne 0 \iff a_{r+8} = a_r = y_r$
+(periodic mod $8$).
+
+\emph{Step 1 (Parity obstruction against four zero antipodal products).}
+Suppose $y_r y_{r+4} = 0$ for all $r \in \{0,1,2,3\}$. Then each $y_r^2 + y_{r+4}^2 \le 1$, so
+$\sum_{r=0}^7 y_r^2 = 4$ forces $y_r^2 + y_{r+4}^2 = 1$ for every $r \in \{0,1,2,3\}$. Setting
+$b_r := y_r^2 \in \{0,1\}$ (so $y_{r+4}^2 = 1 - b_r$), for every $u,v,u',v' \in \{-1,0,1\}$ with
+$u^2 + (u')^2 = v^2 + (v')^2 = 1$ one checks directly mod $2$ that
+$uv + u'v' \equiv 1 + u^2 + v^2 \pmod 2$ and $uv' + u'v \equiv u^2 + v^2 \pmod 2$. Summing over the
+four antipodal pairs of $\Rcorr_1^{(8)}(y)$ gives
+\[
+  0 = \Rcorr_1^{(8)}(y) \equiv (1+b_0+b_1) + (1+b_1+b_2) + (1+b_2+b_3) + (b_3+b_0) \equiv 1 \pmod 2,
+\]
+a contradiction (\code{ternary8_pair_nonzero}).
+
+\emph{Step 2 (Support dichotomy and cyclic reduction).}
+Since $\Rcorr_4^{(8)}(y) = 2(y_0 y_4 + y_1 y_5 + y_2 y_6 + y_3 y_7) = 0$ and not all four antipodal
+products vanish, at least two antipodal pairs $\{r, r+4\}$ are nonzero; since each nonzero pair
+contributes $y_r^2 + y_{r+4}^2 = 2$ to $\sum y_r^2 = 4$, \emph{exactly} two antipodal pairs are
+nonzero and the remaining two are identically $0$. Cyclic rotation $a \mapsto \mathrm{rotate}(a, \mathrm{sh})$
+preserves \code{IsIntCirculantHadamard} (\code{rotateList_circulant_hadamard}) and maps the two
+nonzero pairs into one of two canonical configurations $b$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Case A (distance-$2$ pairs $\{0,4\}$ and $\{2,6\}$ nonzero):}
+    Here $b_{2r} = b_{2r+8}$ and $b_{2r+9} = -b_{2r+1}$ for $0 \le r < 4$, while $\Rcorr_2^{(8)}(y)=0$
+    gives $b_0 b_2 + b_2 b_4 + b_4 b_6 + b_6 b_0 = 0$. Expanding $\Rcorr_2(b) = 0$ cancels the even
+    indices via this identity and leaves $2(b_1 b_3 + b_3 b_5 + b_5 b_7 - b_7 b_1) = 0$, impossible
+    for $b_1, b_3, b_5, b_7 \in \{+1,-1\}$ because the product of the four $\pm 1$ summands is $-1$.
+  \item \emph{Case B (adjacent pairs $\{0,4\}$ and $\{1,5\}$ nonzero):}
+    Here $b_r = b_{r+8}$ for $r \in \{0,1,4,5\}$ and $b_{r+8} = -b_r$ for $r \in \{2,3,6,7\}$, while
+    $\Rcorr_1^{(8)}(y) = \Rcorr_3^{(8)}(y) = 0$ give $b_0 b_1 + b_4 b_5 = 0$ and
+    $b_1 b_4 + b_5 b_0 = 0$. Expanding $\Rcorr_1(b) = 0$ and $\Rcorr_3(b) = 0$ cancels all mixed
+    periodic/anti-periodic cross-terms and leaves $2(b_2 b_3 + b_6 b_7) = 0$ (forcing
+    $b_2 b_3 b_6 b_7 = -1$) and $2(b_3 b_6 - b_7 b_2) = 0$ (forcing $b_2 b_3 b_6 b_7 = +1$),
+    contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\FloatBarrier
 \section{Pillar 2: Complete Odd-Length Barker Classification}
 
 Pillar~2 mechanizes the Turyn--Storer~\cite{TurynStorer1961} symmetry laws (\code{OddSymmetry.lean})
 and the Schmidt--Willms~\cite{SchmidtWillms2016} run-length classification
-(\code{OddClassification.lean}). Throughout this section, $n = 2m + 1$ is odd.
+(\code{OddClassification.lean}) strictly on \code{[propext, Quot.sound]} with zero
+\code{Classical.choice}. Throughout this section, $n = 2m + 1$ is odd.
 
 \begin{proposition}[Exact Odd Autocorrelations; Lean \code{T2a} \tagLean]\label{prop:t2a}
 Let $a$ be a Barker sequence of odd length $n = 2m + 1$. For every $1 \le u < n$,
@@ -410,7 +473,7 @@ Because $s_1$ cannot divide both $n-1$ and $n$, a minimal index $e \ge 2$ with $
 and is computed by \code{firstNonDivRun}. Figure~\ref{fig:runs} depicts these run-endpoint
 decompositions on the two extremal normalized odd Barker sequences $n = 11$ and $n = 13$.
 
-\begin{figure}[ht]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_schmidt_willms_runs.pdf}
 \caption{Schmidt--Willms run-endpoint decomposition of the normalized odd Barker sequences of
@@ -491,10 +554,11 @@ and~\ref{lem:t2e} give $2 s_e - 3 \le n \le s_1 + s_e + 1$, forcing $s_e \in \{s
 \end{itemize}
 \end{proof}
 
+\FloatBarrier
 \section{Pillar 3: Kernel-Checked Reduction, Sharpness, and Four-Language Audit}
 
 Combining Pillars~1 and~2 in \code{Reduction.lean} and \code{FormalConjecturesBridge.lean} yields
-our sovereign reduction and upstream statement bridge.
+our sovereign reduction, unconditional $n \ge 36$ filter, and upstream statement bridge.
 
 \begin{theorem}[Reduction to Ryser's Conjecture; Lean \code{T3a}, \code{T3d} \tagCond]\label{thm:t3a}
 Let $H_{\mathrm{CH}}$ denote the hypothesis that every integer circulant Hadamard generator has
@@ -506,15 +570,24 @@ length $n \le 4$. Then
 
 \begin{theorem}[Unconditional Length Filter for $n > 13$; Lean \code{T3b} \tagLean]\label{thm:t3b}
 Without assuming $H_{\mathrm{CH}}$, every Barker sequence $a$ of length $n > 13$ satisfies:
-$4 \mid n$, $n \ge 16$, $a$ is an integer circulant Hadamard generator, $\exists u \ge 2$ with
+$4 \mid n$, $n \ge 36$, $a$ is an integer circulant Hadamard generator, $\exists u \ge 3$ with
 $n = 4u^2$, $(\sum_i a_i)^2 = n$, $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$, and
-$\Ccorr_{2j}(a) = 0$ for all even $0 < 2j < n$.
+$\Ccorr_{2j}(a) = 0$ for all even $0 < 2j < n$. In particular, no Barker sequence of any length
+$14 \le n \le 35$ exists.
 \end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:t2f}, $n > 13$ forces $n$ even. Theorems~\ref{thm:t1c}, \ref{thm:t1e}, and
+\ref{thm:t1f} yield $n = 4u^2$ ($u \ge 1$), $\mathrm{CH}(a)$, $S_{\mathrm{even}} S_{\mathrm{odd}} = 0$,
+and $\Ccorr_{2j}(a) = 0$. Since $n > 13$, $u \ne 1$; by Theorem~\ref{thm:t1h} ($n \ne 16$),
+$u \ne 2$. Hence $u \ge 3$ and $n = 4u^2 \ge 36$.
+\end{proof}
 
 \begin{theorem}[Upstream Statement Equivalence; Lean \code{T3c} \tagLean]\label{thm:t3c}
 The internal predicate \code{IsBarkerSequence} is constructively equivalent to the upstream
-predicate \code{UpstreamIsBarkerSequence} defined using \code{List.zipWith} $(\cdot * \cdot)$
-on \code{a} and \code{a.drop k} in \code{google-deepmind/formal-conjectures}, establishing
+predicate \code{UpstreamIsBarkerSequence} defined using
+\code{(List.zipWith (· * ·) a (a.drop k)).sum} in \code{google-deepmind/formal-conjectures},
+establishing
 \[
   \mathrm{BarkerConjectureStmt} \iff \mathrm{UpstreamBarkerConjecture}
 \]
@@ -525,14 +598,16 @@ on strictly \code{[propext, Quot.sound]}.
 To rule out vacuous quantification, hidden parameter slack, or specification drift, the module
 \code{WitnessesAndAdversarial.lean} formally certifies the following witnesses and refutations \tagLean:
 \begin{itemize}[leftmargin=1.5em]
-  \item Constructive validity of all eight known Barker lengths $n \in \{1,2,3,4,5,7,11,13\}$,
+  \item Constructive validity of all known Barker lengths $n \in \{0,1,2,3,4,5,7,11,13\}$,
     upstream bridge witnesses at $n \in \{4, 13\}$, Circulant Hadamard witnesses at $n \in \{1, 4\}$,
-    the $n = 4$ $2$-coset balance $(S_{\mathrm{even}}, S_{\mathrm{odd}}) = (2, 0)$, and the $n = 13$
+    the $n = 4$ $2$-coset balance $(S_{\mathrm{even}}, S_{\mathrm{odd}}) = (2, 0)$ and $d = 2$
+    quotient-folding witness (\code{barker4_quotient_folding_witness}), and the $n = 13$
     run endpoints $(s_1, s_2, e) = (5, 7, 2)$ certifying every premise of Lemmas~\ref{lem:t2d}--\ref{lem:t2e}.
   \item Sharpness of every constant in the conjecture: $\neg(\forall a,\ \mathrm{Barker}(a) \Rightarrow |a| \le 12)$
     (\code{not_all_barker_le_12}), $\neg(\forall a,\ \mathrm{CH}(a) \Rightarrow |a| \le 3)$
-    (\code{not_all_circulant_hadamard_le_3}), refutation of $[1,1,1,1]$, and unconditional
-    non-existence of Barker sequences for $n \in \{6, 8, 9, 10, 12, 14, 15, 20, 24\}$.
+    (\code{not_all_circulant_hadamard_le_3}), refutation of $[1,1,1,1]$, refutation of order-$16$
+    Circulant Hadamard matrices, and unconditional non-existence of Barker sequences for every
+    $14 \le n \le 35$ (\code{no_barker_between_14_and_35}) as well as $n \in \{6, 8, 9, 10, 12\}$.
   \item \textbf{Sharpness of the $|\Ccorr_k| \le 1$ threshold}
     (\code{relaxing_bound_to_two_admits_length_15}): the length-$15$ sequence
     $(1,-1,-1,1,-1,1,-1,-1,1,1,-1,-1,-1,-1,-1)$ satisfies $\max_{1 \le k < 15} |\Ccorr_k| = 2$,
@@ -551,13 +626,13 @@ finite combinatorial landscape \tagComp:
     (\code{c/fuzz_barker.c}, $0$ violations) and Linux CI ASan+UBSan.
   \item \textbf{Exact Python + Naive Oracle} (\code{src/barker_frontier/core.py},
     \code{reference/naive_oracle.py}): backed by Hypothesis property tests ($200$ randomized inputs),
-    metamorphic invariance tests (negation, alternating flip, reversal), and six surgical mutation
-    killers.
+    metamorphic invariance tests (negation, alternating flip, reversal), quotient-folding tests,
+    and six surgical mutation killers.
 \end{enumerate}
 Table~\ref{tab:exhaustive} and Figure~\ref{fig:exhaustive} record the exact counts (total
 unquotiented counts; dividing by reversal/negation symmetry yields OEIS~\code{A091704} for $n \ge 2$).
 
-\begin{figure}[ht]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_exhaustive_and_sharpness.pdf}
 \caption{(a) Exact total Barker sequence counts for $1 \le n \le 24$ cross-verified across Rust,
@@ -586,40 +661,47 @@ Circ.\ Hadamard count & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & --- & --- & --- & --- \\
 \end{tabular}
 \end{table}
 
+\FloatBarrier
 \section{Six-Kernel Verification Architecture and Statement Fidelity}
 
-All Lean~4.35.0 modules compile under \code{autoImplicit = false},
-\code{relaxedAutoImplicit = false}, \code{linter.unusedVariables = true}, and
-\code{linter.deprecated = true}, with zero external packages. Because a soundness bug in a single
-proof-checker implementation could theoretically compromise trust, we replay the compiled
-\code{PalomarSolution} module across six independent proof checkers:
+All Lean~4.35.0 modules compile under strict flags (\code{autoImplicit = false},
+\code{relaxedAutoImplicit = false}, \code{linter.unusedVariables = true},
+\code{linter.deprecated = true}) with zero external packages. Every audited declaration ($40/40$,
+covering all nineteen Palomar targets) depends strictly on \code{[propext, Quot.sound]} with
+\textbf{zero \code{Classical.choice}}, enforced mechanically by \code{lean/comparator.json},
+\code{VerifyAxioms.lean}, and \code{scripts/check_readme_axioms.py}. Because a soundness bug in any
+single proof checker could compromise trust, we replay \code{PalomarSolution} across six independent
+proof checkers:
 \begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
   \item \code{lean} (kernel~1, \code{lake build}, $0$ warnings, $0$ \code{sorry});
   \item \code{leanchecker --fresh PalomarSolution} (kernel~2, fresh-environment C++ kernel replay);
-  \item \code{leanchecker-paranoid PalomarSolution} (kernel~3, paranoid proof-irrelevant checker);
+  \item \code{leanchecker-paranoid --fresh PalomarSolution} (kernel~3, paranoid proof-irrelevant checker);
   \item \code{con-leche --verified} (kernel~4, independent export checker);
   \item \code{con-ron --verified} (kernel~5, independent export checker);
-  \item \code{nanoda_bin} (kernel~6, independent Rust kernel validating exported declarations).
+  \item \code{nanoda_bin} (kernel~6, independent Rust kernel validating the full exported
+    environment including Lean's \code{Init} prelude).
 \end{enumerate}
 In addition, a live negative kernel test injects a false theorem (\code{1 = 2}) and asserts
 rejection, while Ubuntu CI runs \code{lake comparator --config comparator.json --paranoid} inside
-Linux \code{bubblewrap} (\code{bwrap}) to verify all seventeen Palomar targets in
-\code{PalomarChallenge.lean} against \code{PalomarSolution.lean} plus a live tamper test ensuring
-comparator failure on a modified target. Figure~\ref{fig:tcb} maps the full trust architecture,
-and Table~\ref{tab:theorems} lists all seventeen Palomar Comparator targets together with their
-exact audited axiom footprint.
+Linux \code{bubblewrap} (\code{bwrap}) to verify all nineteen Palomar targets in
+\code{PalomarChallenge.lean} against \code{PalomarSolution.lean} plus live tamper tests ensuring
+comparator failure on injected \code{sorry} or custom axioms. Figure~\ref{fig:tcb} maps the full
+trust architecture, and Table~\ref{tab:theorems} lists all nineteen Palomar Comparator targets
+together with their exact audited axiom footprint.
 
-\begin{figure}[ht]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_six_kernel_tcb_architecture.pdf}
-\caption{Three-pillar Lean~4.35.0 proof dependency graph, Palomar Comparator contract (17 targets),
-six-kernel verification layer, and four-language + cryptographic provenance base.}\label{fig:tcb}
+\caption{Three-pillar Lean~4.35.0 proof dependency graph, Palomar Comparator contract (19 targets,
+40/40 declarations zero \code{Classical.choice}), six-kernel verification layer, and four-language +
+cryptographic provenance base.}\label{fig:tcb}
 \end{figure}
 
 \begin{table}[ht]
 \centering
-\caption{Seventeen Palomar Comparator targets and statement-fidelity audit (\code{Lean 4.35.0},
-zero Mathlib, $32$ total audited declarations in \code{results/lean_axioms.txt}).}\label{tab:theorems}
+\caption{Nineteen Palomar Comparator targets and statement-fidelity audit (\code{Lean 4.35.0},
+zero Mathlib, $40/40$ audited declarations in \code{results/lean_axioms.txt} strictly on
+\code{[propext, Quot.sound]}).}\label{tab:theorems}
 \footnotesize
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -631,59 +713,63 @@ ID & Declaration (\code{BarkerFrontier.Palomar.*}) & Axioms & Epistemic Tag \\
 \code{T1d} & \code{prove_t1d} ($(\sum a_i)^2 = n$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
 \code{T1e} & \code{prove_t1e} ($n = 4u^2$, $\Ccorr_{2j}=0$, $\Ccorr_k+\Ccorr_{n-k}=0$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
 \code{T1f} & \code{prove_t1f} ($A(a)^2 = n$, $S_{\mathrm{even}} S_{\mathrm{odd}} = 0$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
+\code{T1g} & \code{prove_t1g} (General $d$-quotient folding $\sum c_r^2 = n$, $\Rcorr_s^{(d)}(c) = 0$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
+\code{T1h} & \code{prove_t1h} (Algebraic impossibility of Circ.\ Hadamard order $16$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
 \code{T2a} & \code{prove_t2a} (Exact odd autocorrelations) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
 \code{T2b} & \code{prove_t2b} (Turyn--Storer skew-symmetry) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
 \code{T2c} & \code{prove_t2c} (Turyn--Storer doubling law) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
-\code{T2d} & \code{prove_t2d} (Run lower bound $2 s_e - 3 \le n$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & \tagLean \\
-\code{T2e} & \code{prove_t2e} (Run upper bound $n \le s_1 + s_e + 1$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & \tagLean \\
-\code{T2f} & \code{prove_t2f} (Odd classification $\{1,3,5,7,11,13\}$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & \tagLean \\
-\code{T3a} & \code{prove_t3a} ($H_{\mathrm{CH}} \Rightarrow \mathrm{BarkerConjectureStmt}$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & \tagCond \\
-\code{T3b} & \code{prove_t3b} (Unconditional $n > 13$ structural filter) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & \tagLean \\
+\code{T2d} & \code{prove_t2d} (Run lower bound $2 s_e - 3 \le n$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
+\code{T2e} & \code{prove_t2e} (Run upper bound $n \le s_1 + s_e + 1$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
+\code{T2f} & \code{prove_t2f} (Odd classification $\{1,3,5,7,11,13\}$) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
+\code{T3a} & \code{prove_t3a} ($H_{\mathrm{CH}} \Rightarrow \mathrm{BarkerConjectureStmt}$) & $\mathsf{P}, \mathsf{Q}$ & \tagCond \\
+\code{T3b} & \code{prove_t3b} (Unconditional $n > 13 \Rightarrow n = 4u^2 \ge 36$ filter) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
 \code{T3c} & \code{prove_t3c} (Upstream statement equivalence) & $\mathsf{P}, \mathsf{Q}$ & \tagLean \\
-\code{T3d} & \code{prove_t3d} ($H_{\mathrm{CH}} \Rightarrow \mathrm{UpstreamBarkerConjecture}$) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & \tagCond \\
-\code{ALL} & \code{prove_all_barker_theorems} (Combined 16-theorem package) & $\mathsf{P}, \mathsf{C}, \mathsf{Q}$ & Combined \\
+\code{T3d} & \code{prove_t3d} ($H_{\mathrm{CH}} \Rightarrow \mathrm{UpstreamBarkerConjecture}$) & $\mathsf{P}, \mathsf{Q}$ & \tagCond \\
+\code{ALL} & \code{prove_all_barker_theorems} (Combined 18-theorem package) & $\mathsf{P}, \mathsf{Q}$ & Combined \\
 \bottomrule
 \end{tabular}
 \par\smallskip
-{\footnotesize Axiom legend: $\mathsf{P} = \code{propext}$, $\mathsf{Q} = \code{Quot.sound}$, $\mathsf{C} = \code{Classical.choice}$.
-Zero \code{sorryAx}, zero \code{Lean.ofReduceBool}, zero \code{_native}.}
+{\footnotesize Axiom legend: $\mathsf{P} = \code{propext}$, $\mathsf{Q} = \code{Quot.sound}$.
+Zero \code{Classical.choice}, zero \code{sorryAx}, zero \code{_native} (Lean~4.35.0 \code{native_decide}
+axiom; legacy \code{Lean.ofReduceBool}), zero custom axioms.}
 \end{table}
 
+\clearpage
 \section{Limitations, Literature Log, Provenance, and Governance}
 
 \subsection*{Limitations and Threats to Validity}
 \begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
-  \item \textbf{Dependence on $H_{\mathrm{CH}}$ for even lengths $n \ge 16$.} Our zero-Mathlib
-    kernel does not prove Ryser's Circulant Hadamard Conjecture and does not import external proofs
-    of $H_{\mathrm{CH}}$. Consequently, even Barker lengths $n = 4u^2 \ge 16$ are filtered
-    structurally (\code{T1c}--\code{T1f}, \code{T3b}) rather than eliminated unconditionally.
+  \item \textbf{Dependence on $H_{\mathrm{CH}}$ for even lengths $n = 4u^2 \ge 36$.} Although
+    Theorem~\ref{thm:t1h} eliminates order $n = 16$ algebraically and pushes the unconditional
+    Barker length filter (\code{T3b}) from $n \ge 16$ to $n = 4u^2 \ge 36$ ($u \ge 3$), our
+    zero-Mathlib kernel does not unconditionally prove Ryser's Circulant Hadamard Conjecture for all
+    $u \ge 3$ and does not import external proofs of $H_{\mathrm{CH}}$.
   \item \textbf{Zero-Mathlib $\Z \hookrightarrow \R$ embedding boundary.} While
     \code{UpstreamBarkerConjecture} matches \code{Arxiv.2104.00502.barker_conjecture} verbatim over
     \code{List Int}, our reduction hypothesis $H_{\mathrm{CH}}$ formalizes Ryser's conjecture over
     $\{\pm 1\}$ integer circulant matrices rather than importing Mathlib's real matrix type
     \code{Matrix.circulant v} over $\R$; the two coincide canonically under the ring embedding
     $\Z \hookrightarrow \R$.
-  \item \textbf{Classical choice in run-length lemmas.} Pillars~1 (\code{T1a}--\code{T1f}), odd
-    symmetry (\code{T2a}--\code{T2c}), upstream equivalence (\code{T3c}), and all five non-vacuity
-    witnesses depend strictly on \code{[propext, Quot.sound]} ($22/32$ audited declarations). The
-    remaining $10$ declarations (\code{T2d}--\code{T3b}, \code{T3d}, \code{ALL}, and three
-    adversarial lemmas) use \code{Classical.choice} via standard decidability/case-splitting steps.
+  \item \textbf{Exhaustive computational horizon.} Four-language exhaustive brute-force scanning
+    covers $n \le 24$ (Barker) and $n \le 20$ (Circulant Hadamard), whereas our unconditional formal
+    kernel theorems cover all odd $n \in \N$ (\code{T2f}) and every length $14 \le n \le 35$
+    (\code{T3b}). Computational checks complement but never substitute for kernel-checked proofs.
   \item \textbf{Bubblewrap platform boundary.} All six Lean kernels execute natively on Windows and
     Linux, whereas \code{lake comparator --paranoid} requires Linux \code{bwrap} and therefore runs
     in Ubuntu CI alongside native Windows/macOS checks.
   \item \textbf{Literal vs.\ metaphor.} Terms such as ``frontier'', ``barrier'', and ``corridor''
-    refer strictly to finite integer inequalities ($n \le 13$, $|\Ccorr_k| \le 1$) and formal
-    logical implications, never to physical models or heuristic conjectures.
+    refer strictly to finite integer inequalities ($n \le 13$, $n \ge 36$, $|\Ccorr_k| \le 1$) and
+    formal logical implications, never to physical models or heuristic conjectures.
 \end{enumerate}
 
 \subsection*{Literature Search Log}
-Primary literature verification was conducted on November~26, 2026 across Crossref REST API,
+Primary literature verification was conducted on November~26--27, 2026 across Crossref REST API,
 arXiv Export API, OEIS (\code{A091704}), and pinned \code{google-deepmind/formal-conjectures}
 commit \code{9097e2f90e66}, covering Barker~\cite{Barker1953}, Turyn--Storer~\cite{TurynStorer1961},
 Ryser~\cite{Ryser1963}, Turyn~\cite{Turyn1965}, Jedwab~\cite{Jedwab2008},
 Leung--Schmidt~\cite{LeungSchmidt2012}, Schmidt--Willms~\cite{SchmidtWillms2016},
 Willms~\cite{Willms2021}, and the DeepMind benchmark~\cite{FormalConjectures2026}. Automated
-verification (\code{scripts/check_citations.py} \code{--live}) confirmed $100\%$ bijective
+verification (\code{scripts/check_citations.py --live}) confirmed $100\%$ bijective
 \texttt{\small\textbackslash cite\{\}} coverage, exact title and author resolution across all DOIs
 and arXiv IDs, and zero Crossref retractions or withdrawals.
 
@@ -694,17 +780,21 @@ SHA-256 digest is
   \texttt{\footnotesize 6a8c910962efcb45c559f63e39647666a5fca7c19f14ce8ab3326dd47d42b87b}.
 \]
 This manifest is independently anchored by two external cryptographic timestamp proofs verified by
-\code{scripts/stamp_timestamps.py} \code{--verify} \code{--negative-test}:
+\code{scripts/stamp_timestamps.py --verify --negative-test}:
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{RFC~3161 Trusted Timestamp (DigiCert TSA):} \code{data/MANIFEST.sha256.tsr}
     ($5{,}995$ bytes; Status \code{Granted}; Serial
     \code{0x0CE968F5848F1371}\allowbreak\code{DB65532F8683C8E0};
     Timestamp \code{Nov 27 06:20:42 2026 GMT}).
   \item \textbf{Three-Calendar Bitcoin OpenTimestamps:} \code{data/MANIFEST.sha256.ots}
-    ($915$ bytes), simultaneously attested across the three independent calendars
-    \code{alice.btc.calendar.opentimestamps.org},
-    \code{bob.btc.calendar.opentimestamps.org}, and
-    \code{finney.calendar.eternitywall.com}.
+    ($915$ bytes), carrying pending calendar attestations upgradeable to full Bitcoin block-header
+    verification via \code{ots upgrade} once anchored on-chain, simultaneously across three
+    independent calendars:
+    \begin{itemize}[leftmargin=1.4em,topsep=2pt,itemsep=1pt]
+      \item \code{alice.btc.calendar.opentimestamps.org}
+      \item \code{bob.btc.calendar.opentimestamps.org}
+      \item \code{finney.calendar.eternitywall.com}
+    \end{itemize}
 \end{itemize}
 Both proofs reject a $1$-byte tampered manifest in automated negative tests. Full end-to-end
 reproduction is driven by \code{just reproduce} (see \code{REPLICATION.md}) and pinned in
@@ -717,7 +807,8 @@ reproduction is driven by \code{just reproduce} (see \code{REPLICATION.md}) and 
     AI coding and proof-engineering assistants contributed to Lean~4 tactic synthesis, multi-language
     test authoring (Rust, C11, Python), figure generation, and manuscript drafting under human
     direction. Zero unverified AI text was accepted as mathematical proof: every formal claim was
-    discharged independently by six Lean~4.35.0 proof checkers and audited by differential oracles.
+    discharged independently by six Lean~4.35.0 proof checkers on strictly
+    \code{[propext, Quot.sound]} and audited by differential oracles.
   \item \textbf{Conflict of Interest:} The author declares no competing financial or non-financial
     interests. This work was self-funded as independent research.
   \item \textbf{Data \& Code Availability:} All Lean sources, Rust, C11, and Python verifiers,

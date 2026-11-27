@@ -7,7 +7,7 @@ public import BarkerFrontier
 /-!
 # Sovereign Challenge Contract (`Challenge.lean`)
 
-Zero-`sorry` statement definitions for all 16 headline theorems (`T1a`–`T1f`, `T2a`–`T2f`,
+Zero-`sorry` statement definitions for all 18 headline theorems (`T1a`–`T1h`, `T2a`–`T2f`,
 `T3a`–`T3d`) plus the grand conjunction (`AllBarkerTheoremsStmt`) in `barker-hadamard-frontier`.
 -/
 
@@ -45,6 +45,15 @@ def T1fStmt : Prop :=
     altSum a * altSum a = (a.length : Int) ∧
     evenCosetSum a * oddCosetSum a = 0 ∧
     evenCosetSum a * evenCosetSum a + oddCosetSum a * oddCosetSum a = (a.length : Int)
+
+def T1gStmt : Prop :=
+  ∀ a : List Int, IsIntCirculantHadamard a → ∀ d : Nat, 0 < d → a.length % d = 0 →
+    sumRange (fun r => cosetSum a d r * cosetSum a d r) 0 d = (a.length : Int) ∧
+    ∀ s : Nat, 0 < s → s < d →
+      sumRange (fun r => cosetSum a d r * cosetSum a d ((r + s) % d)) 0 d = 0
+
+def T1hStmt : Prop :=
+  ∀ a : List Int, IsIntCirculantHadamard a → a.length ≠ 16
 
 def T2aStmt : Prop :=
   ∀ a : List Int, IsBarkerSequence a → a.length % 2 = 1 →
@@ -87,8 +96,8 @@ def T3aStmt : Prop :=
 
 def T3bStmt : Prop :=
   ∀ a : List Int, IsBarkerSequence a → 13 < a.length →
-    (∃ u : Nat, 2 ≤ u ∧ a.length = 4 * u * u) ∧
-      16 ≤ a.length ∧
+    (∃ u : Nat, 3 ≤ u ∧ a.length = 4 * u * u) ∧
+      36 ≤ a.length ∧
       IsIntCirculantHadamard a ∧
       evenCosetSum a * oddCosetSum a = 0 ∧
       (∀ k : Nat, 0 < k → k < a.length → k % 2 = 0 → aperiodicAutocorrelation a k = 0)
@@ -100,7 +109,7 @@ def T3dStmt : Prop :=
   H_CirculantHadamard → UpstreamBridge.UpstreamBarkerConjecture
 
 def AllBarkerTheoremsStmt : Prop :=
-  T1aStmt ∧ T1bStmt ∧ T1cStmt ∧ T1dStmt ∧ T1eStmt ∧ T1fStmt ∧
+  T1aStmt ∧ T1bStmt ∧ T1cStmt ∧ T1dStmt ∧ T1eStmt ∧ T1fStmt ∧ T1gStmt ∧ T1hStmt ∧
   T2aStmt ∧ T2bStmt ∧ T2cStmt ∧ T2dStmt ∧ T2eStmt ∧ T2fStmt ∧
   T3aStmt ∧ T3bStmt ∧ T3cStmt ∧ T3dStmt
 

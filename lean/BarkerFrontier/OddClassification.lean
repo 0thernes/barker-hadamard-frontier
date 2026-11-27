@@ -8,7 +8,7 @@ public import BarkerFrontier.OddSymmetry
 # Pillar 2 (Part 2): Complete Odd-Length Barker Classification
 (Turyn & Storer 1961; Schmidt & Willms 2015/2016)
 
-Proves in pure zero-Mathlib Lean 4.35.0 (standard axioms `[propext, Classical.choice, Quot.sound]`):
+Proves in pure zero-Mathlib Lean 4.35.0 (strictly constructive axioms `[propext, Quot.sound]`):
 - Run-endpoint decomposition `0 = s_0 < s_1 < ... < s_e` where `s_1 ∣ s_j` for `j < e` and `s_1 ∤ s_e`.
 - `T2d` (`odd_run_lower_bound`, Schmidt–Willms Lemma 3): `s_1` and `s_e` are odd, `3 ≤ s_1`,
   and `2 * s_e - 3 ≤ n` (proved via exact involution half-counting + 3-spacing bound).
@@ -244,7 +244,7 @@ theorem sign_change_is_runEnd {a : List Int} :
   intro e
   induction e with
   | zero =>
-    intro i hi; rw [runEnd_zero] at hi; omega
+    intro i hi; rw [runEnd_zero] at hi; exfalso; omega
   | succ m ih =>
     intro i hi hne
     by_cases hlt : i + 1 < runEnd a m
@@ -344,17 +344,18 @@ theorem changeCount_symmetric_eq_half {a : List Int} (ha : IsBarkerSequence a)
     rw [hmid]
     have hhi : lo + (2 * m + 1) = a.length - 2 - lo := by omega
     have hsk := odd_adj_skew ha hodd (i := lo) (by omega)
-    have hne1 := adj_ne_iff_mul_neg_one ha.1 (i := lo) (by omega)
-    have hne2 := adj_ne_iff_mul_neg_one ha.1 (i := a.length - 2 - lo) (by omega)
-    have hpm := pm_one_mul (getD_pm_one ha.1 (i := lo) (by omega))
-      (getD_pm_one ha.1 (i := lo + 1) (by omega))
     rw [hhi]
     have h1eq : a.length - 2 - lo + 1 = a.length - 1 - lo := by omega
-    rw [h1eq] at hne2 ⊢
+    have hlt_hi : a.length - 2 - lo + 1 < a.length := by omega
+    have hlt_lo : lo + 1 < a.length := by omega
+    have hlt_lo1 : lo + 1 < a.length := hlt_lo
+    rw [h1eq]
     rcases Decidable.em (a.getD lo 0 = a.getD (lo + 1) 0) with hceq | hc
     · have hm1 : a.getD lo 0 * a.getD (lo + 1) 0 = 1 := by
-        rw [hceq]; exact pm_one_sq (getD_pm_one ha.1 (i := lo + 1) (by omega))
+        rw [hceq]; exact pm_one_sq (getD_pm_one ha.1 hlt_lo1)
       have hm2 : a.getD (a.length - 2 - lo) 0 * a.getD (a.length - 1 - lo) 0 = -1 := by omega
+      have hne2 := adj_ne_iff_mul_neg_one ha.1 (i := a.length - 2 - lo) hlt_hi
+      rw [h1eq] at hne2
       have hc2 : a.getD (a.length - 2 - lo) 0 ≠ a.getD (a.length - 1 - lo) 0 := hne2.mpr hm2
       have hif1 : (if a.getD lo 0 ≠ a.getD (lo + 1) 0 then 1 else 0) = 0 := by
         split
@@ -365,10 +366,13 @@ theorem changeCount_symmetric_eq_half {a : List Int} (ha : IsBarkerSequence a)
         · rfl
         · rename_i h; exact absurd hc2 h
       rw [hif1, hif2]; omega
-    · have hm1 : a.getD lo 0 * a.getD (lo + 1) 0 = -1 := hne1.mp hc
+    · have hm1 : a.getD lo 0 * a.getD (lo + 1) 0 = -1 :=
+        (adj_ne_iff_mul_neg_one ha.1 (i := lo) hlt_lo).mp hc
       have hm2 : a.getD (a.length - 2 - lo) 0 * a.getD (a.length - 1 - lo) 0 = 1 := by omega
+      have hne2 := adj_ne_iff_mul_neg_one ha.1 (i := a.length - 2 - lo) hlt_hi
+      rw [h1eq] at hne2
       have hnot : ¬(a.getD (a.length - 2 - lo) 0 ≠ a.getD (a.length - 1 - lo) 0) := by
-        intro hc2; have := hne2.mp hc2; omega
+        intro hc2; have hneg := hne2.mp hc2; rw [hm2] at hneg; exact absurd hneg (by decide)
       have hif1 : (if a.getD lo 0 ≠ a.getD (lo + 1) 0 then 1 else 0) = 1 := by
         split
         · rfl
@@ -445,10 +449,11 @@ theorem first_run_odd_ge_three {a : List Int} (ha : IsBarkerSequence a) (hodd : 
     have hsub0 : a.length - 2 - 0 = a.length - 2 := by omega
     have hsub1 : a.length - 1 - 0 = a.length - 1 := by omega
     rw [hsub0, hsub1] at hsk
-    have hne := adj_ne_iff_mul_neg_one ha.1 (i := a.length - 2) (by omega)
     have hplus : a.length - 2 + 1 = a.length - 1 := by omega
+    have hneg : a.getD (a.length - 2) 0 * a.getD (a.length - 1) 0 = -1 := by omega
+    have hne := adj_ne_iff_mul_neg_one ha.1 (i := a.length - 2) (by omega)
     rw [hplus] at hne
-    exact hne.mpr (by omega)
+    exact hne.mpr hneg
   have hs1_lt : runEnd a 1 < a.length := by
     rw [runEnd_succ]
     have h0lt : runEnd a 0 < a.length := by rw [runEnd_zero]; omega
@@ -541,7 +546,7 @@ theorem firstNonDivRun_div_before {a : List Int} {s1 j fuel : Nat} :
     · omega
     · rename_i hnot
       by_cases htj : t = j
-      · subst htj; omega
+      · subst htj; exact Decidable.byContradiction hnot
       · exact ih t (by omega) h2
 
 theorem firstNonDivRun_witness {a : List Int} {s1 j fuel t : Nat}
@@ -730,30 +735,41 @@ theorem odd_run_lower_bound {a : List Int} (ha : IsBarkerSequence a) (hodd : a.l
         have h1e : a.length - 2 - lo = lo + 3 := by omega
         have h2e : a.length - 1 - lo = lo + 4 := by omega
         rw [h1e, h2e] at hsk
-        have hn1 := adj_ne_iff_mul_neg_one ha.1 (i := lo) (by omega)
-        have hn2 := adj_ne_iff_mul_neg_one ha.1 (i := lo + 3) (by omega)
         have h34 : lo + 3 + 1 = lo + 4 := by omega
-        rw [h34] at hn2
-        rcases pm_one_mul (getD_pm_one ha.1 (i := lo) (by omega))
-            (getD_pm_one ha.1 (i := lo + 1) (by omega)) with h | h
-        · right; exact hn2.mpr (by omega)
-        · left; exact hn1.mpr h
+        have hpm_lo := pm_one_mul (getD_pm_one ha.1 (i := lo) (by omega))
+          (getD_pm_one ha.1 (i := lo + 1) (by omega))
+        have hlt_lo : lo + 1 < a.length := by omega
+        have hlt_lo3 : lo + 3 + 1 < a.length := by omega
+        rcases hpm_lo with h | h
+        · right
+          have hneg : a.getD (lo + 3) 0 * a.getD (lo + 4) 0 = -1 := by omega
+          have hn2 := adj_ne_iff_mul_neg_one ha.1 (i := lo + 3) hlt_lo3
+          rw [h34] at hn2
+          exact hn2.mpr hneg
+        · left
+          exact (adj_ne_iff_mul_neg_one ha.1 (i := lo) hlt_lo).mpr h
       have hpair2 : (a.getD (lo + 1) 0 ≠ a.getD (lo + 2) 0) ∨
           (a.getD (lo + 2) 0 ≠ a.getD (lo + 3) 0) := by
         have hsk := odd_adj_skew ha hodd (i := lo + 1) (by omega)
         have h1e : a.length - 2 - (lo + 1) = lo + 2 := by omega
         have h2e : a.length - 1 - (lo + 1) = lo + 3 := by omega
-        rw [h1e, h2e] at hsk
-        have hn1 := adj_ne_iff_mul_neg_one ha.1 (i := lo + 1) (by omega)
-        have hn2 := adj_ne_iff_mul_neg_one ha.1 (i := lo + 2) (by omega)
         have h12 : lo + 1 + 1 = lo + 2 := by omega
         have h23 : lo + 2 + 1 = lo + 3 := by omega
-        rw [h12] at hn1 hsk
-        rw [h23] at hn2
-        rcases pm_one_mul (getD_pm_one ha.1 (i := lo + 1) (by omega))
-            (getD_pm_one ha.1 (i := lo + 2) (by omega)) with h | h
-        · right; exact hn2.mpr (by omega)
-        · left; exact hn1.mpr h
+        rw [h1e, h2e, h12] at hsk
+        have hpm_lo1 := pm_one_mul (getD_pm_one ha.1 (i := lo + 1) (by omega))
+          (getD_pm_one ha.1 (i := lo + 2) (by omega))
+        have hlt_lo1 : lo + 1 + 1 < a.length := by omega
+        have hlt_lo2 : lo + 2 + 1 < a.length := by omega
+        rcases hpm_lo1 with h | h
+        · right
+          have hneg : a.getD (lo + 2) 0 * a.getD (lo + 3) 0 = -1 := by omega
+          have hn2 := adj_ne_iff_mul_neg_one ha.1 (i := lo + 2) hlt_lo2
+          rw [h23] at hn2
+          exact hn2.mpr hneg
+        · left
+          have hn1 := adj_ne_iff_mul_neg_one ha.1 (i := lo + 1) hlt_lo1
+          rw [h12] at hn1
+          exact hn1.mpr h
       rcases hpair1 with hp1 | hp1 <;> rcases hpair2 with hp2 | hp2
       · have := hspacing lo (lo + 1) (by omega) (by omega) hp1 hp2; omega
       · have := hspacing lo (lo + 2) (by omega) (by omega) hp1 hp2; omega
@@ -791,14 +807,14 @@ theorem odd_run_lower_bound {a : List Int} (ha : IsBarkerSequence a) (hodd : a.l
       have hmul_se : a.getD (2 * r - 1) 0 * a.getD (2 * r) 0 = -1 := by
         have heq : 2 * r = runEnd a e := by omega
         rw [heq]
-        have hiff := adj_ne_iff_mul_neg_one ha.1 (i := runEnd a e - 1) (by omega)
         have hplus : runEnd a e - 1 + 1 = runEnd a e := by omega
+        have hiff := adj_ne_iff_mul_neg_one ha.1 (i := runEnd a e - 1) (by omega)
         rw [hplus] at hiff
         exact hiff.mp hne_se
       rw [hmul_se] at hdbl
       have hne_r : a.getD (r - 1) 0 ≠ a.getD r 0 := by
-        have hiff := adj_ne_iff_mul_neg_one ha.1 (i := r - 1) (by omega)
         have hplus : r - 1 + 1 = r := by omega
+        have hiff := adj_ne_iff_mul_neg_one ha.1 (i := r - 1) (by omega)
         rw [hplus] at hiff
         exact hiff.mpr hdbl
       have hne_r' : a.getD (r - 1) 0 ≠ a.getD (r - 1 + 1) 0 := by

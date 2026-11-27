@@ -11,6 +11,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define BARKER_MAX_EXHAUSTIVE_N 28u
+#define BARKER_MAX_CH_EXHAUSTIVE_N 24u
+
 int32_t barker_aperiodic_autocorr(const int8_t *seq, size_t n, size_t k);
 int32_t barker_periodic_autocorr(const int8_t *seq, size_t n, size_t u);
 int32_t barker_max_nontrivial_autocorr(const int8_t *seq, size_t n);
@@ -23,5 +26,6 @@ size_t barker_exhaustive_count(size_t n);
 size_t barker_exhaustive_ch_count(size_t n);
 bool barker_verify_odd_laws(const int8_t *seq, size_t n);
 bool barker_verify_even_coset_balance(const int8_t *seq, size_t n);
+bool barker_verify_quotient_folding(const int8_t *seq, size_t n, size_t d);
 
 #endif /* BARKER_VERIFY_H */

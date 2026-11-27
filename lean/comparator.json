@@ -8,6 +8,8 @@
     "BarkerFrontier.Palomar.prove_t1d",
     "BarkerFrontier.Palomar.prove_t1e",
     "BarkerFrontier.Palomar.prove_t1f",
+    "BarkerFrontier.Palomar.prove_t1g",
+    "BarkerFrontier.Palomar.prove_t1h",
     "BarkerFrontier.Palomar.prove_t2a",
     "BarkerFrontier.Palomar.prove_t2b",
     "BarkerFrontier.Palomar.prove_t2c",
@@ -23,7 +25,6 @@
   "definition_names": [],
   "permitted_axioms": [
     "propext",
-    "Quot.sound",
-    "Classical.choice"
+    "Quot.sound"
   ]
 }

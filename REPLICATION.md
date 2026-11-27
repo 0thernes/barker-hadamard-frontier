@@ -18,11 +18,11 @@ just reproduce
 
 ## Step-by-Step Verification
 
-### Step 1 — Zero-Mathlib Lean 4.35.0 Six-Kernel Verification
+### Step 1 — Zero-Mathlib, Zero-Choice Lean 4.35.0 Six-Kernel Verification
 ```bash
 bash scripts/verify_lean_six_kernels.sh
 ```
-This builds all default targets (`0` warnings, `0` `sorry`), diffs `VerifyAxioms.lean` against `results/lean_axioms.txt`, checks verbatim README parity (`scripts/check_readme_axioms.py`), runs `leanchecker --fresh`, `leanchecker-paranoid --fresh`, a live negative tamper test (`1 = 2` must fail), exports `PalomarSolution` via `leanexport`, replays `con-leche --verified`, `con-ron --verified`, and `nanoda_bin`, builds `PalomarChallenge`, and (when `bwrap` is available) runs `lake check --paranoid` and `lake comparator --config comparator.json --paranoid`.
+This builds all default targets (`0` warnings, `0` `sorry`), diffs `VerifyAxioms.lean` against `results/lean_axioms.txt` (enforcing strictly `[propext, Quot.sound]` with **zero `Classical.choice`** across all 40 audited declarations), checks verbatim README parity (`scripts/check_readme_axioms.py`), runs `leanchecker --fresh`, `leanchecker-paranoid --fresh`, a live negative tamper test (`1 = 2` must fail), exports `PalomarSolution` via `leanexport`, replays `con-leche --verified`, `con-ron --verified`, and `nanoda_bin` (validating the full exported environment including Lean's `Init` prelude), builds `PalomarChallenge`, and (when `bwrap` is available) runs `lake check --paranoid` and `lake comparator --config comparator.json --paranoid` (enforcing strictly `["propext", "Quot.sound"]` on all 19 targets).
 
 ### Step 2 — Safe Rust & Strict ISO C11 Differential Verifiers
 ```bash
@@ -60,4 +60,5 @@ python scripts/generate_manifests.py --verify
 
 | Date | Environment | Lean 6-Kernel | Rust (`n<=24`) & C11 (100k fuzz) | Python / Citations / Timestamps | LaTeX & arXiv Clean-Room | Notes |
 |---|---|---|---|---|---|---|
-| 2026-11-26 | Windows 11 x64, Lean 4.35.0, Rust 1.94.1, GCC MinGW-UCRT, Python 3.13.12, Tectonic | PASS (17 targets, 32 decls, 6/6 kernels + negative test) | PASS (0 clippy warnings; 0 GCC warnings; 100k fuzz 0 errors) | PASS (`pytest`, Hypothesis, 6 mutants killed, 9/9 live citations 0 retractions, DigiCert TSR + 3-cal OTS + tamper test) | PASS (`0` Overfull/Underfull/Error; clean-room tarball PASS) | Full `v1.0.0` release verification prior to freeze (`bwrap` comparator executes in Ubuntu CI) |
+| 2026-11-26 | Windows 11 x64, Lean 4.35.0, Rust 1.94.1, GCC MinGW-UCRT, Python 3.13.12, Tectonic | PASS (17 targets, 32 decls, 6/6 kernels + negative test) | PASS (0 clippy warnings; 0 GCC warnings; 100k fuzz 0 errors) | PASS (`pytest`, Hypothesis, 6 mutants killed, 9/9 live citations 0 retractions, DigiCert TSR + 3-cal OTS + tamper test) | PASS (`0` Overfull/Underfull/Error; clean-room tarball PASS) | Round 1 `v1.0.0` baseline verification |
+| 2026-11-27 | Windows 11 x64, Lean 4.35.0, Rust 1.94.1, GCC MinGW-UCRT, Python 3.13.12, Tectonic | PASS (19 targets `T1a`–`T1h`, `T2a`–`T2f`, `T3a`–`T3d`, `ALL`; **40/40 decls strictly `[propext, Quot.sound]`, ZERO `Classical.choice`**; 6/6 kernels + negative test) | PASS (`G02`/`G03` CLI bounds, NULL guards, `n=0` alignment, `T1g` folding; 0 warnings; 100k fuzz 0 errors) | PASS (`G01` strict `repo.yaml` schema test, CLI exit-2 tests, `T1g` tests, 9/9 live citations 0 retractions, TSR/OTS tamper test) | PASS (`G08`–`G13` fixed: `obeyspaces`, clickable DOIs/arXiv IDs, `\FloatBarrier`, visual inspection of every rendered page; `0` diagnostics; clean-room tarball PASS) | Round 2 3-cycle deep hardening (`bwrap` comparator runs in Ubuntu CI) |

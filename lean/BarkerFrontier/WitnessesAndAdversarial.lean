@@ -138,6 +138,7 @@ def barker7  : List Int := [1, 1, 1, -1, -1, 1, -1]
 def barker11 : List Int := [1, 1, 1, -1, -1, -1, 1, -1, -1, 1, -1]
 def barker13 : List Int := [1, 1, 1, 1, 1, -1, -1, 1, 1, -1, 1, -1, 1]
 
+theorem barker0_valid  : IsBarkerSequence ([] : List Int) := checkBarker_sound (by decide)
 theorem barker1_valid  : IsBarkerSequence barker1  := checkBarker_sound (by decide)
 theorem barker2_valid  : IsBarkerSequence barker2  := checkBarker_sound (by decide)
 theorem barker3_valid  : IsBarkerSequence barker3  := checkBarker_sound (by decide)
@@ -167,6 +168,15 @@ theorem barker4_coset_balance_witness :
     oddCosetSum barker4 = 0 ∧
     altSum barker4 = 2 :=
   ⟨circulant_hadamard_order4_valid, rfl, by decide, by decide, by decide⟩
+
+/-- Non-vacuity witness for `T1g` (general divisor quotient folding on `barker4` at `d = 2`). -/
+theorem barker4_quotient_folding_witness :
+    IsIntCirculantHadamard barker4 ∧
+    cosetSum barker4 2 0 = 2 ∧
+    cosetSum barker4 2 1 = 0 ∧
+    sumRange (fun r => cosetSum barker4 2 r * cosetSum barker4 2 r) 0 2 = 4 ∧
+    sumRange (fun r => cosetSum barker4 2 r * cosetSum barker4 2 ((r + 1) % 2)) 0 2 = 0 :=
+  ⟨circulant_hadamard_order4_valid, by decide, by decide, by decide, by decide⟩
 
 /-- Non-vacuity witness for every hypothesis of `T2d`/`T2e` (Schmidt–Willms run bounds)
     realized concretely on `barker13` (`s_1 = 5`, `s_2 = 7`, `e = 2`). -/
@@ -291,6 +301,25 @@ theorem no_barker_of_length_24 (a : List Int) (ha : IsBarkerSequence a) : a.leng
     rcases this with rfl | rfl | rfl <;> omega
   · have : 4 * 3 * 3 ≤ 4 * u * u := Nat.mul_le_mul (Nat.mul_le_mul_left 4 hge) hge
     omega
+
+/-- Unconditional refutation of order-16 Circulant Hadamard matrices and EVERY Barker
+    sequence length in `[14, 35]` (derived purely from `T1h` + `T3b`, zero `Classical.choice`). -/
+theorem no_circulant_hadamard_of_order_16_witness (a : List Int) (h : IsIntCirculantHadamard a) :
+    a.length ≠ 16 :=
+  no_circulant_hadamard_of_order_16 h
+
+theorem no_barker_of_length_16 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 16 :=
+  barker_impossible_length_16 ha
+
+theorem no_barker_of_length_28 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 28 := by
+  intro h28
+  have hge36 := (barker_unconditional_length_filter ha (by omega)).2.1
+  omega
+
+theorem no_barker_between_14_and_35 (a : List Int) (ha : IsBarkerSequence a)
+    (hge14 : 14 ≤ a.length) (hle35 : a.length ≤ 35) : False := by
+  have hge36 := (barker_unconditional_length_filter ha (by omega)).2.1
+  omega
 
 /-- Sharpness sequence of length 15 with `±1` entries and `|C_k| ≤ 2` for every `0 < k < 15`. -/
 def relaxedBound2Seq15 : List Int :=

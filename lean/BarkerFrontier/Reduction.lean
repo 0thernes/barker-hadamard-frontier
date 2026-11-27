@@ -8,17 +8,19 @@ public import BarkerFrontier.OddClassification
 /-!
 # Pillar 3: Sovereign Kernel-Checked Reduction & Unconditional Structural Filter
 
-Combines Pillar 1 (`T1a`–`T1f`: periodic mod-4 congruence, even-length Circulant
-Hadamard reduction, perfect-square law `n = 4 u^2`, even-shift vanishing, and
-2-coset balance `S_even * S_odd = 0`) and Pillar 2 (`T2a`–`T2f`: complete odd-length
+Combines Pillar 1 (`T1a`–`T1h`: periodic mod-4 congruence, even-length Circulant
+Hadamard reduction, perfect-square law `n = 4 u^2`, even-shift vanishing,
+2-coset balance `S_even * S_odd = 0`, general `d`-quotient folding, and elementary
+algebraic impossibility of order `16`) and Pillar 2 (`T2a`–`T2f`: complete odd-length
 Barker classification `n ∈ {1, 3, 5, 7, 11, 13}`) to prove:
 
 - `T3a` (`barker_reduced_to_circulant_hadamard`): Exact kernel-checked problem reduction
   `H_CirculantHadamard → BarkerConjectureStmt`.
 - `T3b` (`barker_unconditional_length_filter`): Unconditionally (without assuming
   `H_CirculantHadamard`), every Barker sequence of length `n > 13` must satisfy
-  `∃ u : Nat, 2 ≤ u ∧ n = 4 * u * u`, `16 ≤ n`, `IsIntCirculantHadamard a`,
+  `∃ u : Nat, 3 ≤ u ∧ n = 4 * u * u`, `36 ≤ n`, `IsIntCirculantHadamard a`,
   `evenCosetSum a * oddCosetSum a = 0`, and `C_k(a) = 0` for all even `0 < k < n`.
+  (In particular, EVERY length `14 ≤ n ≤ 35` is unconditionally eliminated.)
 -/
 
 @[expose] public section
@@ -42,14 +44,15 @@ theorem barker_reduced_to_circulant_hadamard :
       omega
 
 /-- **Theorem T3b (`barker_unconditional_length_filter`):**
-    Unconditionally (zero external conjectures), any Barker sequence of length `n > 13`
-    must be an integer Circulant Hadamard generator of length `n = 4 * u^2` (`u ≥ 2`,
-    so `n ≥ 16`), with balanced 2-cosets (`evenCosetSum a * oddCosetSum a = 0`) and
-    vanishing even-shift aperiodic autocorrelations. -/
+    Unconditionally (zero external conjectures, strictly `[propext, Quot.sound]`), any
+    Barker sequence of length `n > 13` must be an integer Circulant Hadamard generator of
+    length `n = 4 * u^2` with `u ≥ 3` (hence `n ≥ 36`, unconditionally eliminating every
+    length `14 ≤ n ≤ 35` via `T1h` + `T1e` + `T2f`), balanced 2-cosets
+    (`evenCosetSum a * oddCosetSum a = 0`), and vanishing even-shift aperiodic autocorrelations. -/
 theorem barker_unconditional_length_filter {a : List Int} (ha : IsBarkerSequence a)
     (hgt13 : 13 < a.length) :
-    (∃ u : Nat, 2 ≤ u ∧ a.length = 4 * u * u) ∧
-      16 ≤ a.length ∧
+    (∃ u : Nat, 3 ≤ u ∧ a.length = 4 * u * u) ∧
+      36 ≤ a.length ∧
       IsIntCirculantHadamard a ∧
       evenCosetSum a * oddCosetSum a = 0 ∧
       (∀ k : Nat, 0 < k → k < a.length → k % 2 = 0 → aperiodicAutocorrelation a k = 0) := by
@@ -61,18 +64,30 @@ theorem barker_unconditional_length_filter {a : List Int} (ha : IsBarkerSequence
   obtain ⟨_, hcirc⟩ := even_barker_is_circulant_hadamard ha heven (by omega)
   obtain ⟨⟨u, hu1, hlen⟩, hevzero, _⟩ := even_barker_four_times_square ha heven (by omega)
   obtain ⟨_, hcoset, _⟩ := circulant_hadamard_coset_balance hcirc heven
-  have hu2 : 2 ≤ u := by
-    rcases Nat.lt_or_ge u 2 with hlt | hge
-    · have hu_eq1 : u = 1 := by omega
-      rw [hu_eq1] at hlen; omega
+  have hne16 : a.length ≠ 16 := no_circulant_hadamard_of_order_16 hcirc
+  have hu3 : 3 ≤ u := by
+    rcases Nat.lt_or_ge u 3 with hlt | hge
+    · have hu_cases : u = 1 ∨ u = 2 := by omega
+      rcases hu_cases with rfl | rfl
+      · omega
+      · omega
     · exact hge
-  exact ⟨⟨u, hu2, hlen⟩, by omega, hcirc, hcoset, hevzero⟩
+  have hge36 : 36 ≤ a.length := by
+    have hmul : 4 * 3 * 3 ≤ 4 * u * u := Nat.mul_le_mul (Nat.mul_le_mul_left 4 hu3) hu3
+    omega
+  exact ⟨⟨u, hu3, hlen⟩, hge36, hcirc, hcoset, hevzero⟩
 
-/-- Immediate unconditional corollaries of `T1b`, `T1e`, and `T2f`. -/
+/-- Immediate unconditional corollaries of `T1b`, `T1e`, `T1h`, `T2f`, and `T3b`. -/
 theorem barker_impossible_length_9 {a : List Int} (ha : IsBarkerSequence a) :
     a.length ≠ 9 := by
   intro h9
   have hcls := (odd_barker_classification ha (by omega)).1
+  omega
+
+theorem barker_impossible_length_16 {a : List Int} (ha : IsBarkerSequence a) :
+    a.length ≠ 16 := by
+  intro h16
+  have hge36 := (barker_unconditional_length_filter ha (by omega)).2.1
   omega
 
 theorem barker_impossible_mod4_eq2 {a : List Int} (ha : IsBarkerSequence a)

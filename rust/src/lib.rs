@@ -95,8 +95,9 @@ pub fn bits_to_seq(bits: u32, n: usize) -> Vec<i8> {
         .collect()
 }
 
-/// Encode +1/-1 slice into bit-packed u32.
+/// Encode +1/-1 slice into bit-packed u32 (len <= 31).
 pub fn seq_to_bits(seq: &[i8]) -> u32 {
+    assert!(seq.len() <= 31 && is_pm_one(seq));
     let mut bits = 0u32;
     for (i, &v) in seq.iter().enumerate() {
         if v == 1 {
@@ -153,10 +154,13 @@ pub fn is_circulant_hadamard_bits(bits: u32, n: usize) -> bool {
     true
 }
 
-/// Exhaustively count all Barker sequences of length n (1 <= n <= 28) using bit-packed
+/// Exhaustively count all Barker sequences of length n (0 <= n <= 28) using bit-packed
 /// arithmetic; returns (total_count, all_sequences_if_small).
 pub fn exhaustive_barker_count(n: usize) -> (usize, Vec<Vec<i8>>) {
-    assert!((1..=28).contains(&n));
+    assert!(n <= 28);
+    if n == 0 {
+        return (1, vec![vec![]]);
+    }
     if n == 1 {
         return (2, vec![vec![-1], vec![1]]);
     }
@@ -179,9 +183,12 @@ pub fn exhaustive_barker_count(n: usize) -> (usize, Vec<Vec<i8>>) {
     (count, seqs)
 }
 
-/// Exhaustively count all integer Circulant Hadamard generators of order n (1 <= n <= 24).
+/// Exhaustively count all integer Circulant Hadamard generators of order n (0 <= n <= 24).
 pub fn exhaustive_circulant_hadamard_count(n: usize) -> usize {
-    assert!((1..=24).contains(&n));
+    assert!(n <= 24);
+    if n == 0 {
+        return 1;
+    }
     if n == 1 {
         return 2;
     }
@@ -246,6 +253,29 @@ pub fn verify_even_coset_balance(seq: &[i8]) {
     assert_eq!(s_even * s_even + s_odd * s_odd, n as i32);
 }
 
+/// Verify T1g general quotient folding law for every divisor d | n (d > 0).
+pub fn verify_quotient_folding(seq: &[i8], d: usize) {
+    let n = seq.len();
+    assert!(d > 0 && n.is_multiple_of(d) && is_int_circulant_hadamard(seq));
+    let m = n / d;
+    let mut cosets: Vec<i32> = vec![0; d];
+    for r in 0..d {
+        let mut acc = 0i32;
+        for q in 0..m {
+            acc += i32::from(seq[q * d + r]);
+        }
+        cosets[r] = acc;
+    }
+    for s in 0..d {
+        let mut corr = 0i32;
+        for r in 0..d {
+            corr += cosets[r] * cosets[(r + s) % d];
+        }
+        let expected = if s == 0 { n as i32 } else { 0 };
+        assert_eq!(corr, expected);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -265,8 +295,16 @@ mod tests {
             } else if n > 2 {
                 assert!(is_int_circulant_hadamard(seq));
                 verify_even_coset_balance(seq);
+                for d in [1usize, 2, 4] {
+                    verify_quotient_folding(seq, d);
+                }
             }
         }
+        // Empty sequence n=0 alignment across Lean / Rust / C11 / Python
+        assert!(is_barker_naive(&[]));
+        assert!(is_int_circulant_hadamard(&[]));
+        assert_eq!(exhaustive_barker_count(0).0, 1);
+        assert_eq!(exhaustive_circulant_hadamard_count(0), 1);
     }
 
     #[test]

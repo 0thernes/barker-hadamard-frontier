@@ -29,7 +29,8 @@ jobs:
             data/MANIFEST.sha256.tsr \
             data/MANIFEST.sha256.ots > SHA256SUMS
           cat SHA256SUMS
-      - name: Generate SLSA build provenance attestation
+      - name: Generate SLSA build provenance attestation (public repositories)
+        continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |

@@ -20,8 +20,8 @@ lake build
 echo "=== [2/8] VerifyAxioms.lean audit & README parity ==="
 lake env lean VerifyAxioms.lean > "${TMP_DIR}/axioms_live.txt"
 cat "${TMP_DIR}/axioms_live.txt"
-if grep -E 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler|_native' "${TMP_DIR}/axioms_live.txt"; then
-  echo "FAIL: Forbidden axiom detected!"
+if grep -E 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler|_native|Classical\.choice' "${TMP_DIR}/axioms_live.txt"; then
+  echo "FAIL: Forbidden axiom (including Classical.choice) detected!"
   exit 1
 fi
 diff -u --strip-trailing-cr "${REPO_ROOT}/results/lean_axioms.txt" "${TMP_DIR}/axioms_live.txt"
@@ -49,6 +49,9 @@ lake env leanexport PalomarSolution > "${TMP_DIR}/PalomarSolution.export"
 echo "=== [6/8] Kernels #4, #5, #6: con-leche, con-ron, nanoda_bin ==="
 lake env con-leche --verified "${TMP_DIR}/PalomarSolution.export"
 lake env con-ron --verified "${TMP_DIR}/PalomarSolution.export"
+# Note: leanexport includes Lean's Init.Classical prelude, so nanoda_bin permits the 3 standard
+# Lean axioms globally while comparator.json, VerifyAxioms.lean, and check_readme_axioms.py
+# enforce strictly ["propext", "Quot.sound"] (0 Classical.choice) on all 40 project declarations.
 cat > "${TMP_DIR}/nanoda_config.json" <<EOF
 {
   "export_file_path": "${TMP_DIR}/PalomarSolution.export",

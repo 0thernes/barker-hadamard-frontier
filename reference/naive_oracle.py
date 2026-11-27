@@ -7,6 +7,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 
+def _is_exact_pm_one(x: object) -> bool:
+    return not isinstance(x, bool) and (x == 1 or x == -1)
+
+
 def naive_aperiodic_autocorr(a: Sequence[int], k: int) -> int:
     total = 0
     for i, x in enumerate(a):
@@ -18,7 +22,7 @@ def naive_aperiodic_autocorr(a: Sequence[int], k: int) -> int:
 
 def naive_is_barker(a: Sequence[int]) -> bool:
     for x in a:
-        if x != 1 and x != -1:
+        if not _is_exact_pm_one(x):
             return False
     for k in range(1, len(a)):
         c = naive_aperiodic_autocorr(a, k)
@@ -34,7 +38,7 @@ def naive_circulant_matrix(a: Sequence[int]) -> list[list[int]]:
 
 def naive_is_circulant_hadamard(a: Sequence[int]) -> bool:
     for x in a:
-        if x != 1 and x != -1:
+        if not _is_exact_pm_one(x):
             return False
     n = len(a)
     m = naive_circulant_matrix(a)

@@ -22,17 +22,19 @@ THEOREM_NODES = [
     ("T1d", "Perfect-Square Sum Law (∑ a_i)² = n", "BarkerFrontier.Palomar.prove_t1d", "Pillar 1", "P, Q", "Unconditional", []),
     ("T1e", "Even Barker ⇒ n = 4u² & Even-Shift Zero", "BarkerFrontier.Palomar.prove_t1e", "Pillar 1", "P, Q", "Unconditional", ["T1c", "T1d"]),
     ("T1f", "2-Coset Balance: S_even · S_odd = 0", "BarkerFrontier.Palomar.prove_t1f", "Pillar 1", "P, Q", "Unconditional", ["T1d"]),
+    ("T1g", "General d-Quotient Folding (∑ c_r² = n, R_s(c) = 0)", "BarkerFrontier.Palomar.prove_t1g", "Pillar 1", "P, Q", "Unconditional", ["T1c"]),
+    ("T1h", "Algebraic Impossibility of Circ. Hadamard Order 16", "BarkerFrontier.Palomar.prove_t1h", "Pillar 1", "P, Q", "Unconditional", ["T1g"]),
     ("T2a", "Exact Odd Autocorrelations", "BarkerFrontier.Palomar.prove_t2a", "Pillar 2", "P, Q", "Unconditional", ["T1a"]),
     ("T2b", "Turyn–Storer Skew-Symmetry", "BarkerFrontier.Palomar.prove_t2b", "Pillar 2", "P, Q", "Unconditional", ["T2a"]),
     ("T2c", "Turyn–Storer Doubling Law", "BarkerFrontier.Palomar.prove_t2c", "Pillar 2", "P, Q", "Unconditional", ["T2a", "T2b"]),
-    ("T2d", "Schmidt–Willms Lemma 3 (2s_e - 3 ≤ n)", "BarkerFrontier.Palomar.prove_t2d", "Pillar 2", "P, C, Q", "Unconditional", ["T2b", "T2c"]),
-    ("T2e", "Schmidt–Willms Lemma 4 (n ≤ s_1 + s_e + 1)", "BarkerFrontier.Palomar.prove_t2e", "Pillar 2", "P, C, Q", "Unconditional", ["T2a", "T2b", "T2d"]),
-    ("T2f", "Odd Barker Classification {1,3,5,7,11,13}", "BarkerFrontier.Palomar.prove_t2f", "Pillar 2", "P, C, Q", "Unconditional", ["T2b", "T2c", "T2d", "T2e"]),
-    ("T3a", "Reduction: H_CirculantHadamard → Barker", "BarkerFrontier.Palomar.prove_t3a", "Pillar 3", "P, C, Q", "Conditional", ["T1c", "T2f"]),
-    ("T3b", "Unconditional n > 13 Structural Filter", "BarkerFrontier.Palomar.prove_t3b", "Pillar 3", "P, C, Q", "Unconditional", ["T1c", "T1e", "T1f", "T2f"]),
+    ("T2d", "Schmidt–Willms Lemma 3 (2s_e - 3 ≤ n)", "BarkerFrontier.Palomar.prove_t2d", "Pillar 2", "P, Q", "Unconditional", ["T2b", "T2c"]),
+    ("T2e", "Schmidt–Willms Lemma 4 (n ≤ s_1 + s_e + 1)", "BarkerFrontier.Palomar.prove_t2e", "Pillar 2", "P, Q", "Unconditional", ["T2a", "T2b", "T2d"]),
+    ("T2f", "Odd Barker Classification {1,3,5,7,11,13}", "BarkerFrontier.Palomar.prove_t2f", "Pillar 2", "P, Q", "Unconditional", ["T2b", "T2c", "T2d", "T2e"]),
+    ("T3a", "Reduction: H_CirculantHadamard → Barker", "BarkerFrontier.Palomar.prove_t3a", "Pillar 3", "P, Q", "Conditional", ["T1c", "T2f"]),
+    ("T3b", "Unconditional n > 13 ⇒ n = 4u² ≥ 36 Filter", "BarkerFrontier.Palomar.prove_t3b", "Pillar 3", "P, Q", "Unconditional", ["T1c", "T1e", "T1f", "T1h", "T2f"]),
     ("T3c", "Upstream Statement Equivalence", "BarkerFrontier.Palomar.prove_t3c", "Pillar 3", "P, Q", "Unconditional", []),
-    ("T3d", "Bridged Upstream Reduction", "BarkerFrontier.Palomar.prove_t3d", "Pillar 3", "P, C, Q", "Conditional", ["T3a", "T3c"]),
-    ("ALL", "Grand 16-Theorem Conjunction", "BarkerFrontier.Palomar.prove_all_barker_theorems", "Palomar", "P, C, Q", "Combined", ["T1a", "T1b", "T1c", "T1d", "T1e", "T1f", "T2a", "T2b", "T2c", "T2d", "T2e", "T2f", "T3a", "T3b", "T3c", "T3d"]),
+    ("T3d", "Bridged Upstream Reduction", "BarkerFrontier.Palomar.prove_t3d", "Pillar 3", "P, Q", "Conditional", ["T3a", "T3c"]),
+    ("ALL", "Grand 18-Theorem Conjunction", "BarkerFrontier.Palomar.prove_all_barker_theorems", "Palomar", "P, Q", "Combined", ["T1a", "T1b", "T1c", "T1d", "T1e", "T1f", "T1g", "T1h", "T2a", "T2b", "T2c", "T2d", "T2e", "T2f", "T3a", "T3b", "T3c", "T3d"]),
 ]
 
 
@@ -194,20 +196,20 @@ pre { background: #0f172a; color: #f8fafc; padding: 1rem; border-radius: 8px; ov
     <h1>barker-hadamard-frontier (v1.0.0)</h1>
     <p class="subtitle">Zero-Mathlib Lean 4.35.0 Six-Kernel Formalization · Odd Barker Classification &amp; Reduction to Ryser's Circulant Hadamard Conjecture</p>
     <div class="notice" role="note">
-      <strong>Epistemic Status:</strong> Not peer reviewed. Unconditionally proves <code>T1a</code>–<code>T1f</code>, <code>T2a</code>–<code>T2f</code>, <code>T3b</code>, <code>T3c</code>, and proves the kernel-checked reduction <code>H_CirculantHadamard → UpstreamBarkerConjecture</code> (<code>T3a</code>, <code>T3d</code>). Does <em>not</em> claim an unconditional proof of <code>H_CirculantHadamard</code>.
+      <strong>Epistemic Status:</strong> Not peer reviewed. Unconditionally proves <code>T1a</code>–<code>T1h</code>, <code>T2a</code>–<code>T2f</code>, <code>T3b</code> (filtering any <code>n &gt; 13</code> to <code>n = 4u&sup2; &ge; 36</code>), <code>T3c</code>, and proves the kernel-checked reduction <code>H_CirculantHadamard → UpstreamBarkerConjecture</code> (<code>T3a</code>, <code>T3d</code>) — ALL 40/40 audited declarations strictly on <code>[propext, Quot.sound]</code> with ZERO <code>Classical.choice</code>. Does <em>not</em> claim an unconditional proof of <code>H_CirculantHadamard</code>.
     </div>
   </header>
   <main id="main-content">
     <div id="live-status" class="skip-link" aria-live="polite"></div>
     <div class="tabs" role="tablist" aria-label="Observatory views">
-      <button class="tab-btn" role="tab" id="tab-blueprint" aria-selected="true" aria-controls="panel-blueprint">Proof Blueprint (17 Targets)</button>
+      <button class="tab-btn" role="tab" id="tab-blueprint" aria-selected="true" aria-controls="panel-blueprint">Proof Blueprint (19 Targets)</button>
       <button class="tab-btn" role="tab" id="tab-explorer" aria-selected="false" aria-controls="panel-explorer" tabindex="-1">Sidelobe Explorer</button>
       <button class="tab-btn" role="tab" id="tab-axioms" aria-selected="false" aria-controls="panel-axioms" tabindex="-1">Six-Kernel Axiom Audit</button>
     </div>
 
     <section id="panel-blueprint" role="tabpanel" aria-labelledby="tab-blueprint">
       <h2>Formal Theorem Dependency Blueprint</h2>
-      <p>Axiom legend: <code>P = propext</code>, <code>Q = Quot.sound</code>, <code>C = Classical.choice</code>. Zero <code>sorryAx</code>, zero <code>_native</code>, zero custom axioms.</p>
+      <p>Axiom legend: <code>P = propext</code>, <code>Q = Quot.sound</code>. <strong>100% zero <code>Classical.choice</code></strong>, zero <code>sorryAx</code>, zero <code>_native</code>, zero custom axioms.</p>
       <table>
         <thead><tr><th>ID</th><th>Theorem</th><th>Lean Declaration</th><th>Pillar</th><th>Axioms</th><th>Status</th><th>Dependencies</th></tr></thead>
         <tbody>
@@ -225,7 +227,7 @@ pre { background: #0f172a; color: #f8fafc; padding: 1rem; border-radius: 8px; ov
     </section>
 
     <section id="panel-axioms" role="tabpanel" aria-labelledby="tab-axioms" hidden>
-      <h2>Verbatim Lean 4.35.0 Axiom Audit (32 Declarations)</h2>
+      <h2>Verbatim Lean 4.35.0 Axiom Audit (40 Declarations — Zero Classical.choice)</h2>
       <pre>{html.escape(axioms_text)}</pre>
     </section>
   </main>
