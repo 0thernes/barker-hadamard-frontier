@@ -14,7 +14,7 @@ from hypothesis import strategies as st
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-import barker_oracle as bo
+import barker_oracle as bo  # noqa: E402
 
 
 def test_canonical_witnesses_all_valid() -> None:
@@ -38,7 +38,7 @@ def test_exhaustive_oracle_up_to_16() -> None:
     report = bo.run_oracle(max_n=16)
     assert report.valid_lengths_up_to_max == [1, 2, 3, 4, 5, 7, 11, 13]
     assert report.circulant_hadamard_orders_up_to_16 == [1, 4]
-    # Exact counts of Barker sequences of each length n <= 16 (OEIS A091704 / standard symmetry counts):
+    # Exact total Barker counts for n <= 16 (unquotiented; OEIS A091704 mods out reversals/negations):
     # n=1:2, n=2:4, n=3:4, n=4:8, n=5:4, n=7:4, n=11:4, n=13:4, all other n<=16: 0
     expected_counts = {
         1: 2, 2: 4, 3: 4, 4: 8, 5: 4, 6: 0, 7: 4, 8: 0,

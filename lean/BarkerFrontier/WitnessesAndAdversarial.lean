@@ -8,22 +8,25 @@ public import BarkerFrontier.FormalConjecturesBridge
 # Non-Vacuity Witnesses & Adversarial Sharpness Tests
 
 ## Non-Vacuity (`NonVacuity`)
-Kernel-checked constructive witnesses showing every premise in our theorems is
-simultaneously satisfiable:
+Kernel-checked constructive witnesses showing every premise bundle in `T1a`–`T3d`
+is simultaneously satisfiable:
 - All 8 known Barker sequence lengths `n ∈ {1, 2, 3, 4, 5, 7, 11, 13}` satisfy
-  both `IsBarkerSequence` and `UpstreamBridge.UpstreamIsBarkerSequence`.
+  `IsBarkerSequence` (and `n ∈ {4, 13}` satisfy `UpstreamIsBarkerSequence`).
 - Both known integer Circulant Hadamard orders `n ∈ {1, 4}` satisfy
-  `IsIntCirculantHadamard`.
+  `IsIntCirculantHadamard`; `barker4` explicitly witnesses `T1e` (`n = 4 * 1^2`)
+  and `T1f` (`evenCosetSum = 2`, `oddCosetSum = 0`, `altSum = 2`).
+- `barker13_run_endpoints_witness` explicitly witnesses every hypothesis of `T2d`/`T2e`
+  (`n = 13 > 5`, `a[0] = a[1] = 1`, `e = 2`, `s_1 = 5`, `s_2 = 7`, `7 % 5 ≠ 0`).
 
 ## Adversarial & Sharpness Tests (`AdversarialTests`)
-- Direct refutation `¬ IsBarkerSequence [1, 1, 1, 1]` matching the upstream test
-  `Arxiv.«2104.00502».not_isBarkerSequence_constant_four`.
-- Explicit non-existence of Barker sequences of lengths `6`, `9`, `10`, `14`, and `15`
-  derived from our general theorems (`T1b`, `T2f`).
-- **Sharpness witness (`relaxing_bound_to_two_admits_length_15`)**: Relaxing the
-  autocorrelation bound `|C_k| ≤ 1` to `|C_k| ≤ 2` strictly breaks the Barker
-  length-13 barrier — witnessed concretely by a length-15 `±1` sequence with
-  `max_{0 < k < 15} |C_k| = 2`.
+- Direct refutation `¬ IsBarkerSequence [1, 1, 1, 1]` matching upstream test.
+- Strict constant-sharpness disproofs:
+  - `not_all_barker_le_12`: Barker bound `13` cannot be tightened to `12`.
+  - `not_all_circulant_hadamard_le_3`: Ryser bound `4` cannot be tightened to `3`.
+- Unconditional non-existence theorems for `n ∈ {6, 8, 9, 10, 12, 14, 15, 20, 24}`
+  (zero external conjectures: derived purely from `T1b`, `T1e`, `T2f`).
+- **Threshold sharpness (`relaxing_bound_to_two_admits_length_15`)**: Relaxing
+  `|C_k| ≤ 1` to `|C_k| ≤ 2` breaks the length-13 barrier via a concrete length-15 witness.
 -/
 
 @[expose] public section
@@ -156,6 +159,37 @@ theorem circulant_hadamard_order1_valid : IsIntCirculantHadamard barker1 :=
 theorem circulant_hadamard_order4_valid : IsIntCirculantHadamard barker4 :=
   checkCirculantHadamard_sound (by decide)
 
+/-- Non-vacuity witness for `T1e`/`T1f` (even-order Circulant Hadamard 2-coset balance). -/
+theorem barker4_coset_balance_witness :
+    IsIntCirculantHadamard barker4 ∧
+    barker4.length = 4 ∧
+    evenCosetSum barker4 = 2 ∧
+    oddCosetSum barker4 = 0 ∧
+    altSum barker4 = 2 :=
+  ⟨circulant_hadamard_order4_valid, rfl, by decide, by decide, by decide⟩
+
+/-- Non-vacuity witness for every hypothesis of `T2d`/`T2e` (Schmidt–Willms run bounds)
+    realized concretely on `barker13` (`s_1 = 5`, `s_2 = 7`, `e = 2`). -/
+theorem barker13_run_endpoints_witness :
+    IsBarkerSequence barker13 ∧
+    barker13.length % 2 = 1 ∧
+    5 < barker13.length ∧
+    barker13.getD 0 0 = 1 ∧
+    barker13.getD 1 0 = 1 ∧
+    runEnd barker13 1 = 5 ∧
+    runEnd barker13 2 = 7 ∧
+    runEnd barker13 2 % runEnd barker13 1 ≠ 0 ∧
+    (∀ t : Nat, t < 2 → runEnd barker13 t % runEnd barker13 1 = 0) := by
+  refine ⟨barker13_valid, by decide, by decide, by decide, by decide,
+    by decide, by decide, by decide, ?_⟩
+  intro t ht
+  cases t with
+  | zero => decide
+  | succ k =>
+    cases k with
+    | zero => decide
+    | succ _ => omega
+
 /-- Combined non-vacuity witness certifying all 8 known Barker lengths and both
     known Circulant Hadamard orders simultaneously. -/
 theorem all_known_witnesses_valid :
@@ -184,15 +218,51 @@ theorem not_barker_constant_four : ¬ IsBarkerSequence [1, 1, 1, 1] := by
   have hval : Int.natAbs (aperiodicAutocorrelation [1, 1, 1, 1] 1) = 3 := by decide
   omega
 
-/-- No Barker sequence of length 6, 9, 10, 14, or 15 exists (derived directly from T1b and T2f). -/
+/-- Constant-sharpness disproof: the Barker bound `13` cannot be tightened to `12`. -/
+theorem not_all_barker_le_12 : ¬ (∀ a : List Int, IsBarkerSequence a → a.length ≤ 12) := by
+  intro h
+  have h13 := h NonVacuity.barker13 NonVacuity.barker13_valid
+  have hlen : NonVacuity.barker13.length = 13 := rfl
+  omega
+
+/-- Constant-sharpness disproof: Ryser's Circulant Hadamard bound `4` cannot be tightened to `3`. -/
+theorem not_all_circulant_hadamard_le_3 :
+    ¬ (∀ a : List Int, IsIntCirculantHadamard a → a.length ≤ 3) := by
+  intro h
+  have h4 := h NonVacuity.barker4 NonVacuity.circulant_hadamard_order4_valid
+  have hlen : NonVacuity.barker4.length = 4 := rfl
+  omega
+
+/-- Unconditional non-existence for lengths `6, 8, 9, 10, 12, 14, 15, 20, 24`
+    (zero external conjectures: derived strictly from `T1b`, `T1e`, `T2f`). -/
 theorem no_barker_of_length_6 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 6 := by
   intro h6; exact barker_impossible_mod4_eq2 ha (by omega) (by omega)
+
+theorem no_barker_of_length_8 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 8 := by
+  intro h8
+  apply barker_impossible_non_four_sq ha (by omega) (by omega)
+  intro u hu
+  rcases Nat.lt_or_ge u 2 with hlt | hge
+  · have : u = 0 ∨ u = 1 := by omega
+    rcases this with rfl | rfl <;> omega
+  · have : 4 * 2 * 2 ≤ 4 * u * u := Nat.mul_le_mul (Nat.mul_le_mul_left 4 hge) hge
+    omega
 
 theorem no_barker_of_length_9 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 9 :=
   barker_impossible_length_9 ha
 
 theorem no_barker_of_length_10 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 10 := by
   intro h10; exact barker_impossible_mod4_eq2 ha (by omega) (by omega)
+
+theorem no_barker_of_length_12 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 12 := by
+  intro h12
+  apply barker_impossible_non_four_sq ha (by omega) (by omega)
+  intro u hu
+  rcases Nat.lt_or_ge u 2 with hlt | hge
+  · have : u = 0 ∨ u = 1 := by omega
+    rcases this with rfl | rfl <;> omega
+  · have : 4 * 2 * 2 ≤ 4 * u * u := Nat.mul_le_mul (Nat.mul_le_mul_left 4 hge) hge
+    omega
 
 theorem no_barker_of_length_14 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 14 := by
   intro h14; exact barker_impossible_mod4_eq2 ha (by omega) (by omega)
@@ -201,6 +271,26 @@ theorem no_barker_of_length_15 (a : List Int) (ha : IsBarkerSequence a) : a.leng
   intro h15
   have hle := (odd_barker_classification ha (by omega)).2
   omega
+
+theorem no_barker_of_length_20 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 20 := by
+  intro h20
+  apply barker_impossible_non_four_sq ha (by omega) (by omega)
+  intro u hu
+  rcases Nat.lt_or_ge u 3 with hlt | hge
+  · have : u = 0 ∨ u = 1 ∨ u = 2 := by omega
+    rcases this with rfl | rfl | rfl <;> omega
+  · have : 4 * 3 * 3 ≤ 4 * u * u := Nat.mul_le_mul (Nat.mul_le_mul_left 4 hge) hge
+    omega
+
+theorem no_barker_of_length_24 (a : List Int) (ha : IsBarkerSequence a) : a.length ≠ 24 := by
+  intro h24
+  apply barker_impossible_non_four_sq ha (by omega) (by omega)
+  intro u hu
+  rcases Nat.lt_or_ge u 3 with hlt | hge
+  · have : u = 0 ∨ u = 1 ∨ u = 2 := by omega
+    rcases this with rfl | rfl | rfl <;> omega
+  · have : 4 * 3 * 3 ≤ 4 * u * u := Nat.mul_le_mul (Nat.mul_le_mul_left 4 hge) hge
+    omega
 
 /-- Sharpness sequence of length 15 with `±1` entries and `|C_k| ≤ 2` for every `0 < k < 15`. -/
 def relaxedBound2Seq15 : List Int :=

@@ -362,4 +362,279 @@ theorem circulant_hadamard_length_is_square {a : List Int} (h : IsIntCirculantHa
       rw [hzero, sumRange_const, Int.mul_zero]
     rw [h0, hrest, Int.add_zero]
 
+/-- **Theorem T1e (`even_barker_four_times_square`):**
+    Every even-length Barker sequence of length `n > 2` has length `n = 4 * u * u` for some
+    `u ≥ 1`, vanishes at every even shift `0 < k < n`, and satisfies `C_k(a) + C_{n-k}(a) = 0`
+    for every nontrivial shift `0 < k < n`. -/
+theorem even_barker_four_times_square {a : List Int} (ha : IsBarkerSequence a)
+    (heven : a.length % 2 = 0) (hgt : 2 < a.length) :
+    (∃ u : Nat, 1 ≤ u ∧ a.length = 4 * u * u) ∧
+    (∀ k : Nat, 0 < k → k < a.length → k % 2 = 0 → aperiodicAutocorrelation a k = 0) ∧
+    (∀ k : Nat, 0 < k → k < a.length →
+      aperiodicAutocorrelation a k + aperiodicAutocorrelation a (a.length - k) = 0) := by
+  obtain ⟨h4, hper0⟩ := even_barker_periodic_zero ha heven hgt
+  obtain ⟨_, hcirc⟩ := even_barker_is_circulant_hadamard ha heven hgt
+  have hsq := circulant_hadamard_length_is_square hcirc
+  let s := sumRange (fun i => a.getD i 0) 0 a.length
+  let k := s.natAbs
+  have hk_sq : k * k = a.length := by
+    have hmul : (s * s).natAbs = k * k := Int.natAbs_mul s s
+    have hlen : ((a.length : Int)).natAbs = a.length := rfl
+    have heq : (s * s).natAbs = ((a.length : Int)).natAbs := congrArg Int.natAbs hsq
+    omega
+  have hk_even : k % 2 = 0 := by
+    have hmod : (k * k) % 2 = (k % 2 * (k % 2)) % 2 := Nat.mul_mod k k 2
+    rw [hk_sq] at hmod
+    have ha2 : a.length % 2 = 0 := heven
+    rw [ha2] at hmod
+    have hlt2 : k % 2 < 2 := Nat.mod_lt k (by omega)
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hlt2 with h0 | h1
+    · omega
+    · rw [h1] at hmod; omega
+  let u := k / 2
+  have hku : k = 2 * u := by omega
+  have hlen_u : a.length = 4 * u * u := by
+    rw [← hk_sq, hku]
+    calc
+      2 * u * (2 * u) = 2 * (u * (2 * u)) := Nat.mul_assoc 2 u (2 * u)
+      _ = 2 * (2 * (u * u)) := by rw [Nat.mul_left_comm u 2 u]
+      _ = 4 * (u * u) := by rw [← Nat.mul_assoc]
+      _ = 4 * u * u := (Nat.mul_assoc 4 u u).symm
+  have hu1 : 1 ≤ u := by
+    rcases Nat.eq_zero_or_pos u with hu0 | hup
+    · rw [hu0] at hlen_u; omega
+    · exact hup
+  refine ⟨⟨u, hu1, hlen_u⟩, ?_, ?_⟩
+  · intro shift hs0 hslt hsev
+    rw [aperiodicAutocorrelation_eq_sumRange]
+    apply sumRange_eq_zero_of_even_abs_le_one
+    · intro i hi
+      simp only [Nat.zero_add]
+      exact pm_one_mul (getD_pm_one ha.1 (by omega)) (getD_pm_one ha.1 (by omega))
+    · omega
+    · rw [← aperiodicAutocorrelation_eq_sumRange]
+      exact ha.2 shift hs0 hslt
+  · intro shift hs0 hslt
+    have hp := hper0 shift hs0 hslt
+    rw [periodic_eq_aperiodic_add a shift (by omega)] at hp
+    exact hp
+
+/-- Alternating entry sum `∑_{i=0}^{n-1} (-1)^i a_i`. -/
+def altSum (a : List Int) : Int :=
+  sumRange (fun i => altSign i * a.getD i 0) 0 a.length
+
+/-- Even-indexed coset sum `∑_{j=0}^{n/2 - 1} a_{2j}`. -/
+def evenCosetSum (a : List Int) : Int :=
+  sumRange (fun j => a.getD (2 * j) 0) 0 (a.length / 2)
+
+/-- Odd-indexed coset sum `∑_{j=0}^{n/2 - 1} a_{2j+1}`. -/
+def oddCosetSum (a : List Int) : Int :=
+  sumRange (fun j => a.getD (2 * j + 1) 0) 0 (a.length / 2)
+
+theorem mod_even_parity {x n : Nat} (heven : n % 2 = 0) : (x % n) % 2 = x % 2 := by
+  have hdm := Nat.div_add_mod x n
+  have h2 : n = 2 * (n / 2) := by omega
+  have hmul : (n * (x / n)) % 2 = 0 := by
+    rw [h2, Nat.mul_assoc, Nat.mul_mod_right]
+  have hadd : (n * (x / n) + x % n) % 2 = ((n * (x / n)) % 2 + (x % n) % 2) % 2 :=
+    Nat.add_mod _ _ 2
+  rw [hdm, hmul, Nat.zero_add, Nat.mod_mod] at hadd
+  exact hadd.symm
+
+theorem altSign_mod_of_even {x n : Nat} (heven : n % 2 = 0) :
+    altSign (x % n) = altSign x :=
+  (altSign_eq_iff_mod2 (x % n) x).mpr (mod_even_parity heven)
+
+theorem altSum_cyclic_shift (a : List Int) (u : Nat) (hu : u ≤ a.length) (heven : a.length % 2 = 0) :
+    sumRange (fun i => altSign ((i + u) % a.length) * a.getD ((i + u) % a.length) 0) 0 a.length =
+      altSum a := by
+  unfold altSum
+  have hsplit : a.length - u + u = a.length := by omega
+  have hL := sumRange_add_split
+    (fun i => altSign ((i + u) % a.length) * a.getD ((i + u) % a.length) 0) 0 (a.length - u) u
+  rw [hsplit] at hL
+  rw [hL]
+  have h1 :
+      sumRange (fun i => altSign ((i + u) % a.length) * a.getD ((i + u) % a.length) 0) 0 (a.length - u) =
+        sumRange (fun i => altSign i * a.getD i 0) u (a.length - u) := by
+    have hs := sumRange_shift (fun i => altSign i * a.getD i 0) 0 u (a.length - u)
+    simp only [Nat.zero_add] at hs
+    rw [← hs]
+    apply sumRange_congr
+    intro i hi
+    simp only [Nat.zero_add]
+    rw [Nat.mod_eq_of_lt (by omega)]
+  have h2 :
+      sumRange (fun i => altSign ((i + u) % a.length) * a.getD ((i + u) % a.length) 0)
+        (0 + (a.length - u)) u =
+        sumRange (fun i => altSign i * a.getD i 0) 0 u := by
+    simp only [Nat.zero_add]
+    have hs := sumRange_shift
+      (fun i => altSign ((i + u) % a.length) * a.getD ((i + u) % a.length) 0) 0 (a.length - u) u
+    simp only [Nat.zero_add] at hs
+    rw [← hs]
+    apply sumRange_congr
+    intro j hj
+    simp only [Nat.zero_add]
+    have heq : j + (a.length - u) + u = j + a.length := by omega
+    rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+  rw [h1, h2]
+  have hsplit2 : u + (a.length - u) = a.length := by omega
+  have hR := sumRange_add_split (fun i => altSign i * a.getD i 0) 0 u (a.length - u)
+  rw [hsplit2] at hR
+  rw [hR]
+  simp only [Nat.zero_add]
+  have _ := heven
+  omega
+
+theorem sum_alt_periodic_eq_sq_altSum (a : List Int) (heven : a.length % 2 = 0) :
+    sumRange (fun u => altSign u * periodicAutocorrelation a u) 0 a.length =
+      altSum a * altSum a := by
+  let n := a.length
+  have hswap : ∀ m : Nat,
+      sumRange (fun u => altSign u * sumRange (fun i => a.getD i 0 * a.getD ((i + u) % n) 0) 0 n) 0 m =
+        sumRange (fun i => (altSign i * a.getD i 0) *
+          sumRange (fun u => altSign ((i + u) % n) * a.getD ((i + u) % n) 0) 0 m) 0 n := by
+    intro m
+    induction m with
+    | zero =>
+      simp only [sumRange, Int.mul_zero]
+      rw [sumRange_const, Int.mul_zero]
+    | succ k ih =>
+      simp only [sumRange]
+      rw [ih, ← sumRange_mul_left, ← sumRange_add_fn]
+      apply sumRange_congr
+      intro i _
+      simp only [Nat.zero_add]
+      rw [Int.mul_add]
+      have hterm :
+          altSign k * (a.getD i 0 * a.getD ((i + k) % n) 0) =
+            altSign i * a.getD i 0 * (altSign ((i + k) % n) * a.getD ((i + k) % n) 0) := by
+        rw [altSign_mod_of_even heven, altSign_add]
+        rcases altSign_pm_one i with hi | hi <;> rcases altSign_pm_one k with hk | hk <;>
+          rw [hi, hk] <;> simp [Int.neg_mul, Int.mul_neg]
+      rw [hterm]
+  unfold periodicAutocorrelation
+  rw [hswap n]
+  have hinner :
+      sumRange (fun i => (altSign i * a.getD i 0) *
+        sumRange (fun u => altSign ((i + u) % n) * a.getD ((i + u) % n) 0) 0 n) 0 n =
+        sumRange (fun i => (altSign i * a.getD i 0) * altSum a) 0 n := by
+    apply sumRange_congr
+    intro i hi
+    simp only [Nat.zero_add]
+    congr 1
+    have hc :
+        sumRange (fun u => altSign ((i + u) % n) * a.getD ((i + u) % n) 0) 0 n =
+          sumRange (fun u => altSign ((u + i) % n) * a.getD ((u + i) % n) 0) 0 n := by
+      apply sumRange_congr
+      intro u _
+      simp only [Nat.zero_add]
+      rw [Nat.add_comm]
+    rw [hc]
+    exact altSum_cyclic_shift a i (by omega) heven
+  rw [hinner]
+  have hfactor : ∀ (f : Nat → Int) (c : Int) (len : Nat),
+      sumRange (fun i => f i * c) 0 len = sumRange f 0 len * c := by
+    intro f c len
+    induction len with
+    | zero => simp [sumRange]
+    | succ k ih => simp only [sumRange, ih, Int.add_mul]
+  exact hfactor (fun i => altSign i * a.getD i 0) (altSum a) n
+
+theorem sum_even_len_split_cosets (a : List Int) :
+    ∀ m : Nat,
+      sumRange (fun i => a.getD i 0) 0 (2 * m) =
+        sumRange (fun j => a.getD (2 * j) 0) 0 m + sumRange (fun j => a.getD (2 * j + 1) 0) 0 m := by
+  intro m
+  induction m with
+  | zero => simp [sumRange]
+  | succ k ih =>
+    have h2 : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+    rw [h2, sumRange, sumRange, ih, sumRange, sumRange]
+    simp only [Nat.zero_add]
+    omega
+
+theorem altSum_even_len_split_cosets (a : List Int) :
+    ∀ m : Nat,
+      sumRange (fun i => altSign i * a.getD i 0) 0 (2 * m) =
+        sumRange (fun j => a.getD (2 * j) 0) 0 m - sumRange (fun j => a.getD (2 * j + 1) 0) 0 m := by
+  intro m
+  induction m with
+  | zero => simp [sumRange]
+  | succ k ih =>
+    have h2 : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+    rw [h2, sumRange, sumRange, ih, sumRange, sumRange]
+    simp only [Nat.zero_add]
+    have hs1 : altSign (2 * k) = 1 := altSign_two_mul k
+    have hs2 : altSign (2 * k + 1) = -1 := by rw [altSign_succ, hs1]
+    rw [hs1, hs2]
+    omega
+
+/-- **Theorem T1f (`circulant_hadamard_coset_balance`):**
+    For every even-order integer Circulant Hadamard generator `a` of order `n`,
+    its alternating character sum satisfies `(altSum a)^2 = n`, and its even-indexed
+    and odd-indexed coset sums satisfy `S_even * S_odd = 0` and `S_even^2 + S_odd^2 = n`
+    (so one coset is perfectly balanced with sum `0` and the other has sum `±√n`). -/
+theorem circulant_hadamard_coset_balance {a : List Int} (h : IsIntCirculantHadamard a)
+    (heven : a.length % 2 = 0) :
+    altSum a * altSum a = (a.length : Int) ∧
+    evenCosetSum a * oddCosetSum a = 0 ∧
+    evenCosetSum a * evenCosetSum a + oddCosetSum a * oddCosetSum a = (a.length : Int) := by
+  have halt_sq : altSum a * altSum a = (a.length : Int) := by
+    rw [← sum_alt_periodic_eq_sq_altSum a heven]
+    cases hn : a.length with
+    | zero => simp [sumRange]
+    | succ m =>
+      rw [sumRange_succ_left]
+      have h0 : altSign 0 * periodicAutocorrelation a 0 = ((m + 1 : Nat) : Int) := by
+        rw [altSign_zero, Int.one_mul, periodic_zero_eq_length h.1, hn]
+      have hrest : sumRange (fun u => altSign u * periodicAutocorrelation a u) 1 m = 0 := by
+        have hzero :
+            sumRange (fun u => altSign u * periodicAutocorrelation a u) 1 m =
+              sumRange (fun _ => (0 : Int)) 1 m := by
+          apply sumRange_congr
+          intro k hk
+          have hu : 1 + k < a.length := by omega
+          have hgram := circulant_gram_eq_periodic a (i := 0) (j := 1 + k) (by omega) hu
+          have hmod : (1 + k + a.length - 0) % a.length = 1 + k := by
+            have : 1 + k + a.length - 0 = (1 + k) + a.length := by omega
+            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hu]
+          rw [hmod] at hgram
+          have hne : (0 : Nat) ≠ 1 + k := by omega
+          rw [← hgram, h.2 0 (1 + k) (by omega) hu]
+          simp [hne]
+        rw [hzero, sumRange_const, Int.mul_zero]
+      rw [h0, hrest, Int.add_zero]
+  have hsum_sq := circulant_hadamard_length_is_square h
+  have h2m : a.length = 2 * (a.length / 2) := by omega
+  have hsum_split : sumRange (fun i => a.getD i 0) 0 a.length = evenCosetSum a + oddCosetSum a := by
+    unfold evenCosetSum oddCosetSum
+    have hsp := sum_even_len_split_cosets a (a.length / 2)
+    rw [← h2m] at hsp
+    exact hsp
+  have halt_split : altSum a = evenCosetSum a - oddCosetSum a := by
+    unfold altSum evenCosetSum oddCosetSum
+    have hsp := altSum_even_len_split_cosets a (a.length / 2)
+    rw [← h2m] at hsp
+    exact hsp
+  have halt_sq_orig : altSum a * altSum a = (a.length : Int) := halt_sq
+  rw [hsum_split] at hsum_sq
+  rw [halt_split] at halt_sq
+  have hexp1 :
+      (evenCosetSum a + oddCosetSum a) * (evenCosetSum a + oddCosetSum a) =
+        evenCosetSum a * evenCosetSum a + 2 * (evenCosetSum a * oddCosetSum a) +
+          oddCosetSum a * oddCosetSum a := by
+    rw [Int.add_mul, Int.mul_add, Int.mul_add, Int.mul_comm (oddCosetSum a) (evenCosetSum a)]
+    omega
+  have hexp2 :
+      (evenCosetSum a - oddCosetSum a) * (evenCosetSum a - oddCosetSum a) =
+        evenCosetSum a * evenCosetSum a - 2 * (evenCosetSum a * oddCosetSum a) +
+          oddCosetSum a * oddCosetSum a := by
+    rw [Int.sub_mul, Int.mul_sub, Int.mul_sub, Int.mul_comm (oddCosetSum a) (evenCosetSum a)]
+    omega
+  rw [hexp1] at hsum_sq
+  rw [hexp2] at halt_sq
+  exact ⟨halt_sq_orig, by omega, by omega⟩
+
 end BarkerFrontier

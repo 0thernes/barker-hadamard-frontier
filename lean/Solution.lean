@@ -7,9 +7,10 @@ public import Challenge
 /-!
 # Sovereign Proof Implementation (`Solution.lean`)
 
-Zero-`sorry`, zero-Mathlib Lean 4.35.0 proofs discharging
-every theorem statement in `Challenge.lean` (`T1a`–`T2c` depend only on
-`[propext, Quot.sound]`; `T2d`–`T3d` use `[propext, Classical.choice, Quot.sound]`).
+Zero-`sorry`, zero-Mathlib Lean 4.35.0 proofs discharging all 16 headline theorems
+and their grand conjunction in `Challenge.lean` (`T1a`–`T1f`, `T2a`–`T2c`, `T3c`
+depend strictly on `[propext, Quot.sound]`; `T2d`–`T2f`, `T3a`, `T3b`, `T3d`, `ALL`
+use standard `[propext, Classical.choice, Quot.sound]`).
 -/
 
 namespace Solution
@@ -27,6 +28,12 @@ public theorem prove_t1c : T1cStmt :=
 
 public theorem prove_t1d : T1dStmt :=
   fun _ h => circulant_hadamard_length_is_square h
+
+public theorem prove_t1e : T1eStmt :=
+  fun _ ha heven hgt => even_barker_four_times_square ha heven hgt
+
+public theorem prove_t1f : T1fStmt :=
+  fun _ h heven => circulant_hadamard_coset_balance h heven
 
 public theorem prove_t2a : T2aStmt :=
   fun _ ha hodd _ hu hult => odd_autocorr_exact ha hodd hu hult
@@ -61,7 +68,7 @@ public theorem prove_t3d : T3dStmt :=
   UpstreamBridge.upstream_barker_reduced_to_circulant_hadamard
 
 public theorem prove_all_barker_theorems : AllBarkerTheoremsStmt :=
-  ⟨prove_t1a, prove_t1b, prove_t1c, prove_t1d,
+  ⟨prove_t1a, prove_t1b, prove_t1c, prove_t1d, prove_t1e, prove_t1f,
    prove_t2a, prove_t2b, prove_t2c, prove_t2d, prove_t2e, prove_t2f,
    prove_t3a, prove_t3b, prove_t3c, prove_t3d⟩
 

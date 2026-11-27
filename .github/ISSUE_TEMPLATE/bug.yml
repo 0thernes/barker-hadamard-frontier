@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Bug or Soundness Defect
+description: Report a proof defect, specification mismatch, verifier bug, or citation/provenance error
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: class
+    attributes:
+      label: Finding class (Build Standard v1.2.0 taxonomy)
+      options:
+        - bug
+        - error
+        - issue
+        - problem
+        - concern
+        - dilemma
+        - conflict
+        - gap
+        - hole
+        - blindspot
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Exact Location
+      placeholder: File path, line numbers, Lean declaration, or theorem ID (e.g., T1a-T3d)
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      placeholder: Exact command, input sequence, or Lean snippet demonstrating the defect
+    validations:
+      required: true

@@ -27,9 +27,9 @@ fi
 diff -u --strip-trailing-cr "${REPO_ROOT}/results/lean_axioms.txt" "${TMP_DIR}/axioms_live.txt"
 python3 "${REPO_ROOT}/scripts/check_readme_axioms.py"
 
-echo "=== [3/8] Kernels #2 & #3: leanchecker --fresh & leanchecker-paranoid ==="
+echo "=== [3/8] Kernels #2 & #3: leanchecker --fresh & leanchecker-paranoid --fresh ==="
 lake env leanchecker --fresh PalomarSolution
-lake env leanchecker-paranoid PalomarSolution
+lake env leanchecker-paranoid --fresh PalomarSolution
 
 echo "=== [4/8] Live negative kernel rejection test (tampered proof must fail) ==="
 cat > "${TMP_DIR}/TamperTest.lean" <<'EOF'

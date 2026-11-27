@@ -1,0 +1,44 @@
+# barker-hadamard-frontier — Complete LLM Context (`llms-full.txt`)
+
+- **Version:** `1.0.0` (2026-11-26)
+- **Author:** Alexander Stephen Donahue, Independent Researcher, Spokane, WA, USA (`ORCID 0009-0006-8168-9648`, `0_0@0thernes.art`)
+- **Peer Review Status:** Not peer reviewed.
+- **License:** Apache-2.0 (code & Lean), CC-BY-4.0 (manuscript & docs)
+- **Upstream Pin:** `google-deepmind/formal-conjectures` commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
+
+## Summary of Kernel-Checked Theorems (17 Palomar Comparator Targets, Lean 4.35.0, Zero Mathlib)
+- **Pillar 1 (`PeriodicEven.lean`, strictly `[propext, Quot.sound]`):**
+  - `T1a`: Periodic mod-4 law $R_u(a) = C_u(a) + C_{n-u}(a) \equiv n \pmod 4$.
+  - `T1b`: Impossibility of $n \equiv 2 \pmod 4$ for $n \ge 6$.
+  - `T1c`: Every even Barker sequence ($n > 2$) has $4 \mid n$ and generates an integer Circulant Hadamard matrix $M^\top M = n I_n$.
+  - `T1d`: Every integer Circulant Hadamard generator satisfies $(\sum a_i)^2 = n$.
+  - `T1e`: Every even Barker sequence ($n > 2$) satisfies $\exists u \ge 1, n = 4u^2$, $C_{2j}(a) = 0$, and $C_k(a) + C_{n-k}(a) = 0$.
+  - `T1f`: Turyn's 2-coset balance law for even integer Circulant Hadamard generators: $A(a)^2 = n$, $S_{\mathrm{even}}(a) S_{\mathrm{odd}}(a) = 0$, $S_{\mathrm{even}}(a)^2 + S_{\mathrm{odd}}(a)^2 = n$.
+- **Pillar 2 (`OddSymmetry.lean`, `OddClassification.lean`):**
+  - `T2a`: Exact odd autocorrelations $C_{2j+1} = 0$, $C_{2j} = (-1)^m$ (`[propext, Quot.sound]`).
+  - `T2b`: Turyn–Storer skew-symmetry $a_k a_{n-1-k} = (-1)^{m+k}$ (`[propext, Quot.sound]`).
+  - `T2c`: Turyn–Storer doubling law $a_{k-1} a_k = a_{2k-1} a_{2k}$ (`[propext, Quot.sound]`).
+  - `T2d`: Schmidt–Willms Lemma 3 run lower bound $2 s_e - 3 \le n$, $s_e < n$, $s_e$ odd.
+  - `T2e`: Schmidt–Willms Lemma 4 run upper bound $n \le s_1 + s_e + 1$.
+  - `T2f`: Complete odd-length Barker classification $n \in \{1, 3, 5, 7, 11, 13\}$.
+- **Pillar 3 (`Reduction.lean`, `FormalConjecturesBridge.lean`):**
+  - `T3a` *(conditional)*: `H_CirculantHadamard → BarkerConjectureStmt`.
+  - `T3b` *(unconditional)*: Any Barker sequence of length $n > 13$ satisfies $4 \mid n$, $n \ge 16$, $n = 4u^2$ ($u \ge 2$), Circulant Hadamard, $S_{\mathrm{even}} S_{\mathrm{odd}} = 0$, and $C_{2j} = 0$.
+  - `T3c` *(unconditional, `[propext, Quot.sound]`)*: Verbatim equivalence `BarkerConjectureStmt ↔ UpstreamBarkerConjecture`.
+  - `T3d` *(conditional)*: `H_CirculantHadamard → UpstreamBarkerConjecture`.
+  - `ALL`: Combined 16-theorem package.
+
+## Non-Vacuity & Adversarial Sharpness (`WitnessesAndAdversarial.lean`)
+- Certifies all 8 Barker lengths `{1,2,3,4,5,7,11,13}`, Circulant Hadamard orders `{1,4}`, $n=4$ coset balance `(2, 0)`, and $n=13$ run endpoints `(s_1=5, s_2=7, e=2)`.
+- Refutes `n <= 12`, `CH <= 3`, `[1,1,1,1]`, and unconditionally eliminates `n ∈ {6,8,9,10,12,14,15,20,24}`.
+- Certifies threshold sharpness via length-15 witness `(1,-1,-1,1,-1,1,-1,-1,1,1,-1,-1,-1,-1,-1)` with $\max_{1 \le k < 15} |C_k| = 2$.
+
+## Epistemic Boundary
+- Does **not** unconditionally prove Ryser's Circulant Hadamard Conjecture (`H_CirculantHadamard`) or unconditionally rule out even Barker lengths $n = 4u^2 \ge 16$.
+- Retires `0 / 1,900` Mega-Atlas grand open problems unconditionally.
+
+## Verification & Provenance
+- 6 independent Lean 4.35.0 proof checkers: `lean`, `leanchecker --fresh`, `leanchecker-paranoid --fresh`, `con-leche --verified`, `con-ron --verified`, `nanoda_bin`.
+- 4-language differential oracles: Lean 4, safe stdlib Rust (`#![forbid(unsafe_code)]`, exhaustive `n <= 24` Barker & `n <= 20` CH), strict ISO C11 (`-Werror -Wpedantic -Wconversion -Wshadow` + 100k fuzz), exact Python + `reference/naive_oracle.py` + Hypothesis + 6 surgical mutation killers.
+- Live DigiCert RFC 3161 (`data/MANIFEST.sha256.tsr`) + 3-calendar Bitcoin OTS (`data/MANIFEST.sha256.ots`) anchoring `data/MANIFEST.sha256` (`6a8c910962efcb45c559f63e39647666a5fca7c19f14ce8ab3326dd47d42b87b`).
+- One-command reproduction: `just reproduce`.

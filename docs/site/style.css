@@ -1,0 +1,35 @@
+/* Okabe-Ito colorblind-safe WCAG 2.2 AA stylesheet */
+:root {
+  --bg: #ffffff;
+  --fg: #111827;
+  --muted: #4b5563;
+  --surface: #f8fafc;
+  --border: #cbd5e1;
+  --blue: #0072B2;
+  --green: #009E73;
+  --verm: #D55E00;
+  --purple: #6B21A8;
+}
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--fg); background: var(--bg); line-height: 1.55; margin: 0; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--blue); color: #fff; padding: 8px 14px; z-index: 100; }
+.skip-link:focus { left: 8px; top: 8px; }
+header, main, footer { max-width: 1120px; margin: 0 auto; padding: 1.25rem 1.5rem; }
+header { border-bottom: 2px solid var(--border); background: var(--surface); }
+h1 { margin: 0 0 0.35rem 0; font-size: 1.8rem; }
+.subtitle { color: var(--muted); margin: 0 0 0.75rem 0; }
+.notice { background: #eff6ff; border-left: 4px solid var(--blue); padding: 0.75rem 1rem; margin: 1rem 0; font-size: 0.95rem; }
+.tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
+.tab-btn { border: 1px solid var(--border); background: #fff; color: var(--fg); padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+.tab-btn[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.tab-btn:focus-visible { outline: 3px solid var(--verm); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 1rem 0; }
+th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align: left; }
+th { background: var(--surface); }
+.badge-ok { background: #d1fae5; color: #065f46; padding: 2px 7px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; }
+.badge-cond { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; }
+pre { background: #0f172a; color: #f8fafc; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+.bar-grid { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding: 12px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar-fill { width: 80%; border-radius: 3px 3px 0 0; min-height: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

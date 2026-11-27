@@ -8,9 +8,9 @@ public import Solution
 /-!
 # Palomar Comparator Solution (`PalomarSolution.lean`)
 
-Complete zero-`sorry` implementation discharging all 15 Palomar Comparator targets
-(`T1a`–`T3d` + `ALL`) directly from `Solution.lean`, verified across all 6 independent
-Lean 4.35.0 kernels via `lake comparator --config comparator.json --paranoid`.
+Complete zero-`sorry` implementation discharging all 17 Palomar Comparator targets
+(`T1a`–`T1f`, `T2a`–`T2f`, `T3a`–`T3d`, `ALL`) directly from `Solution.lean`, verified
+across all 6 independent Lean 4.35.0 kernels.
 -/
 
 namespace BarkerFrontier.Palomar
@@ -21,6 +21,8 @@ public theorem prove_t1a : T1aStmt := Solution.prove_t1a
 public theorem prove_t1b : T1bStmt := Solution.prove_t1b
 public theorem prove_t1c : T1cStmt := Solution.prove_t1c
 public theorem prove_t1d : T1dStmt := Solution.prove_t1d
+public theorem prove_t1e : T1eStmt := Solution.prove_t1e
+public theorem prove_t1f : T1fStmt := Solution.prove_t1f
 public theorem prove_t2a : T2aStmt := Solution.prove_t2a
 public theorem prove_t2b : T2bStmt := Solution.prove_t2b
 public theorem prove_t2c : T2cStmt := Solution.prove_t2c

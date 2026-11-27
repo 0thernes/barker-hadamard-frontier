@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Question or Replication Help
+description: Ask about replicating the six-kernel Lean proofs, datasets, or manuscript build
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      placeholder: Describe what you are trying to verify or replicate and your environment (OS, Lean/Rust/Python versions)
+    validations:
+      required: true

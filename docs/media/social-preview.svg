@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="barker-hadamard-frontier social preview">
+  <rect width="1280" height="640" fill="#0F172A"/>
+  <rect x="44" y="44" width="1192" height="552" rx="20" fill="#111827" stroke="#334155" stroke-width="2"/>
+  <text x="88" y="132" font-family="Georgia, serif" font-size="44" font-weight="700" fill="#F8FAFC">barker-hadamard-frontier</text>
+  <text x="88" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#38BDF8">Zero-Mathlib Lean 4.35.0 Six-Kernel Formalization (v1.0.0)</text>
+  <text x="88" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Complete Odd-Length Barker Classification: n ∈ {1, 3, 5, 7, 11, 13} (T2a–T2f)</text>
+  <text x="88" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Even-Length Circulant Hadamard, Square Law n = 4u² &amp; 2-Coset Balance (T1a–T1f)</text>
+  <text x="88" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• Kernel-Checked Reduction: H_CirculantHadamard → UpstreamBarkerConjecture (T3a–T3d)</text>
+  <text x="88" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#E2E8F0">• 17 Palomar Targets · 6 Independent Kernels · Rust (n≤24) + ISO C11 (100k fuzz) + Python</text>
+  <rect x="88" y="438" width="1104" height="2" fill="#334155"/>
+  <text x="88" y="492" font-family="Consolas, monospace" font-size="20" fill="#34D399">Axioms: [propext, Classical.choice, Quot.sound] (22/32 decls zero Classical.choice)</text>
+  <text x="88" y="542" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#94A3B8">Alexander Stephen Donahue · Independent Researcher · ORCID 0009-0006-8168-9648 · Not peer reviewed</text>
+</svg>

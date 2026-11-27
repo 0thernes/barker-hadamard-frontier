@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Palomar Registry formalization metadata (placed inside lean/ and mirrored at repo root)
+title: "Zero-Mathlib Lean 4.35.0 Formalization of the Odd-Length Barker Classification and Kernel-Checked Reduction to Ryser's Circulant Hadamard Conjecture"
+version: "1.0.0"
+authors:
+  - name: "Alexander Stephen Donahue"
+    orcid: "0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+repository: "https://github.com/0thernes/barker-hadamard-frontier"
+license: "Apache-2.0"
+lean_toolchain: "leanprover/lean4:v4.35.0"
+mathlib_dependency: "none"
+challenge_module: "PalomarChallenge"
+solution_module: "PalomarSolution"
+comparator_config: "comparator.json"
+palomar_targets: 17
+audited_declarations: 32
+permitted_axioms: ["propext", "Classical.choice", "Quot.sound"]
+zero_choice_subset:
+  - "T1a..T1f (all 6 even-length & Circulant Hadamard theorems)"
+  - "T2a..T2c (all 3 odd-length symmetry & doubling theorems)"
+  - "T3c (upstream statement equivalence)"
+  - "NonVacuity.* (all 5 non-vacuity witness theorems)"
+  - "AdversarialTests.not_barker_constant_four, not_all_barker_le_12, not_all_circulant_hadamard_le_3, no_barker_of_length_6, no_barker_of_length_8, no_barker_of_length_12, no_barker_of_length_20"
+upstream_sources:
+  - repo: "https://github.com/google-deepmind/formal-conjectures"
+    commit: "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+    files:
+      - "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+      - "FormalConjectures/Arxiv/2402.13202/CirculantHadamard.lean"
+automation:
+  ai_assistance: "AI coding and proof-engineering assistance (Antigravity / Gemini) used for Lean proof drafting, multi-language verifier implementation, and manuscript formatting."
+  human_role: "Problem selection, mathematical direction, statement-fidelity verification, epistemic scoping, and acceptance."
+  kernels_verified: ["lean", "leanchecker --fresh", "leanchecker-paranoid", "con-leche --verified", "con-ron --verified", "nanoda_bin"]
+limitations: "Does not unconditionally prove Ryser's Circulant Hadamard Conjecture (H_CirculantHadamard) or eliminate even Barker lengths n = 4 u^2 >= 16 without H_CirculantHadamard; external real-matrix Circulant Hadamard preprints are not imported."
+review_status: "Preprint; not peer reviewed"

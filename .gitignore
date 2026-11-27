@@ -1,6 +1,10 @@
 # Lean 4 / Lake build caches
 lean/.lake/
 
+# Native build artifacts (keep rust/Cargo.lock tracked!)
+rust/target/
+c/build/
+
 # Python caches & virtualenvs
 .venv/
 __pycache__/
@@ -9,7 +13,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# TeX build intermediates (keep paper/main.tex, paper/refs.bib, and frozen dist/ artifacts)
+# TeX build intermediates (keep paper/main.tex, paper/references.bib, paper/figures/, and frozen dist/ artifacts)
 paper/build/
 *.aux
 *.bbl
@@ -20,6 +24,12 @@ paper/build/
 *.fls
 *.fdb_latexmk
 
+# Local scratch logs
+results/lean_axioms_local.txt
+results/*.export
+results/*_nanoda_cfg.json
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
+

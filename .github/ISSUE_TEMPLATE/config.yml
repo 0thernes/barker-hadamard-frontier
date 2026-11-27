@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+blank_issues_enabled: false
+contact_links:
+  - name: Replication Guide
+    url: https://github.com/0thernes/barker-hadamard-frontier/blob/main/REPLICATION.md
+    about: Step-by-step zero-Mathlib Lean 4.35.0, Rust, ISO C11, Python, and LaTeX reproduction instructions
+  - name: Epistemic Claims & Limitations
+    url: https://github.com/0thernes/barker-hadamard-frontier/blob/main/CLAIMS.md
+    about: Exact boundary between unconditional kernel-checked theorems and conditional reductions

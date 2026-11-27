@@ -351,7 +351,20 @@ theorem changeCount_symmetric_eq_half {a : List Int} (ha : IsBarkerSequence a)
     rw [hhi]
     have h1eq : a.length - 2 - lo + 1 = a.length - 1 - lo := by omega
     rw [h1eq] at hne2 ⊢
-    by_cases hc : a.getD lo 0 ≠ a.getD (lo + 1) 0
+    rcases Decidable.em (a.getD lo 0 = a.getD (lo + 1) 0) with hceq | hc
+    · have hm1 : a.getD lo 0 * a.getD (lo + 1) 0 = 1 := by
+        rw [hceq]; exact pm_one_sq (getD_pm_one ha.1 (i := lo + 1) (by omega))
+      have hm2 : a.getD (a.length - 2 - lo) 0 * a.getD (a.length - 1 - lo) 0 = -1 := by omega
+      have hc2 : a.getD (a.length - 2 - lo) 0 ≠ a.getD (a.length - 1 - lo) 0 := hne2.mpr hm2
+      have hif1 : (if a.getD lo 0 ≠ a.getD (lo + 1) 0 then 1 else 0) = 0 := by
+        split
+        · rename_i h; exact absurd hceq h
+        · rfl
+      have hif2 : (if a.getD (a.length - 2 - lo) 0 ≠ a.getD (a.length - 1 - lo) 0 then 1 else 0) = 1 := by
+        split
+        · rfl
+        · rename_i h; exact absurd hc2 h
+      rw [hif1, hif2]; omega
     · have hm1 : a.getD lo 0 * a.getD (lo + 1) 0 = -1 := hne1.mp hc
       have hm2 : a.getD (a.length - 2 - lo) 0 * a.getD (a.length - 1 - lo) 0 = 1 := by omega
       have hnot : ¬(a.getD (a.length - 2 - lo) 0 ≠ a.getD (a.length - 1 - lo) 0) := by
@@ -364,21 +377,6 @@ theorem changeCount_symmetric_eq_half {a : List Int} (ha : IsBarkerSequence a)
         split
         · rename_i h; exact absurd h hnot
         · rfl
-      rw [hif1, hif2]; omega
-    · have hm1 : a.getD lo 0 * a.getD (lo + 1) 0 = 1 := by
-        rcases hpm with h | h
-        · exact h
-        · exact absurd (hne1.mpr h) hc
-      have hm2 : a.getD (a.length - 2 - lo) 0 * a.getD (a.length - 1 - lo) 0 = -1 := by omega
-      have hc2 : a.getD (a.length - 2 - lo) 0 ≠ a.getD (a.length - 1 - lo) 0 := hne2.mpr hm2
-      have hif1 : (if a.getD lo 0 ≠ a.getD (lo + 1) 0 then 1 else 0) = 0 := by
-        split
-        · rename_i h; exact absurd h hc
-        · rfl
-      have hif2 : (if a.getD (a.length - 2 - lo) 0 ≠ a.getD (a.length - 1 - lo) 0 then 1 else 0) = 1 := by
-        split
-        · rfl
-        · rename_i h; exact absurd hc2 h
       rw [hif1, hif2]; omega
 
 /-- **Lemma 3B (3-Spacing Upper Bound):**
@@ -456,17 +454,16 @@ theorem first_run_odd_ge_three {a : List Int} (ha : IsBarkerSequence a) (hodd : 
     have h0lt : runEnd a 0 < a.length := by rw [runEnd_zero]; omega
     split
     · rw [runEnd_zero, Nat.sub_zero, h0]
-      by_cases hlast : a.getD (a.length - 1) 0 ≠ 1
-      · have := firstDiff_le_witness (a := a) (v := 1) (i := 0) (fuel := a.length)
-          (t := a.length - 1) (by omega) (by omega) hlast
-        omega
+      rcases Decidable.em (a.getD (a.length - 1) 0 = 1) with hlast1 | hlast
       · have hpen : a.getD (a.length - 2) 0 ≠ 1 := by
           intro heq
           apply hdiff_end
-          have hlast1 : a.getD (a.length - 1) 0 = 1 := Decidable.byContradiction hlast
           omega
         have := firstDiff_le_witness (a := a) (v := 1) (i := 0) (fuel := a.length)
           (t := a.length - 2) (by omega) (by omega) hpen
+        omega
+      · have := firstDiff_le_witness (a := a) (v := 1) (i := 0) (fuel := a.length)
+          (t := a.length - 1) (by omega) (by omega) hlast
         omega
     · rename_i hnot; exact absurd h0lt hnot
   have hs1_ge2 : 2 ≤ runEnd a 1 := by

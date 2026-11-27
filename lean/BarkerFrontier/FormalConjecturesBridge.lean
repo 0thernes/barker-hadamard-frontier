@@ -38,11 +38,29 @@ abbrev upstreamAperiodicAutocorrelation (a : List Int) (k : Nat) : Int :=
 def IntAbsLeOne (x : Int) : Prop :=
   -1 ≤ x ∧ x ≤ 1
 
-/-- Exact biconditional equivalence between `Int.natAbs x ≤ 1` and `-1 ≤ x ∧ x ≤ 1`. -/
+/-- Exact biconditional equivalence between `Int.natAbs x ≤ 1` and `-1 ≤ x ∧ x ≤ 1`
+    (strictly constructive: zero `Classical.choice`). -/
 theorem natAbs_le_one_iff_intAbsLeOne (x : Int) :
     Int.natAbs x ≤ 1 ↔ IntAbsLeOne x := by
   unfold IntAbsLeOne
-  omega
+  cases x with
+  | ofNat n =>
+    cases n with
+    | zero => exact ⟨fun _ => by decide, fun _ => by decide⟩
+    | succ k =>
+      cases k with
+      | zero => exact ⟨fun _ => by decide, fun _ => by decide⟩
+      | succ m =>
+        constructor
+        · intro h; simp only [Int.natAbs] at h; omega
+        · intro ⟨_, h⟩; omega
+  | negSucc n =>
+    cases n with
+    | zero => exact ⟨fun _ => by decide, fun _ => by decide⟩
+    | succ m =>
+      constructor
+      · intro h; simp only [Int.natAbs] at h; omega
+      · intro ⟨h, _⟩; omega
 
 /-- Exact upstream Barker predicate (`Arxiv.«2104.00502».IsBarkerSequence`) using `-1 ≤ C_k ≤ 1`. -/
 def UpstreamIsBarkerSequence (a : List Int) : Prop :=

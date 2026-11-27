@@ -1,0 +1,12 @@
+[package]
+name = "barker-hadamard-verifier"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Alexander Stephen Donahue <0_0@0thernes.art>"]
+description = "Zero-dependency stdlib Rust exact verifier for Barker sequences and integer Circulant Hadamard matrices"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

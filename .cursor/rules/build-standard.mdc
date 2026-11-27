@@ -1,5 +1,14 @@
 ---
-description: Build Standard v1.2.0 and verification rules for barker-hadamard-frontier
+description: Canonical Build Standard v1.2.0 & Six-Kernel Lean 4 verification rules for barker-hadamard-frontier
+globs:
 alwaysApply: true
 ---
-Follow `AGENTS.md`: zero-Mathlib Lean 4.35.0 (`defaultTargets` 0-sorry, 0-custom-axiom), verbatim `#print axioms` parity between `results/lean_axioms.txt` and `README.md`, 6-kernel verification, independent Python exact-integer oracle + Hypothesis tests, honest epistemic framing (never claim unconditional proof of `H_CirculantHadamard`), and author affiliation `Independent Researcher, Spokane, WA, USA`.
+
+Read and obey `AGENTS.md` at the repository root.
+
+Non-negotiable invariants:
+1. Zero `sorry`, zero `admit`, zero `native_decide`/`_native`, zero custom axioms outside `lean/PalomarChallenge.lean`.
+2. Never claim an unconditional zero-Mathlib proof of Ryser's Circulant Hadamard Conjecture (`H_CirculantHadamard`).
+3. Maintain 100% verbatim parity between `results/lean_axioms.txt` and `README.md` (`scripts/check_readme_axioms.py`).
+4. Keep `paper/main.tex` at 0 Overfull/Underfull/Undefined/Error Tectonic log hits and keep `paper/references.bib` 100% bijective and live-verified.
+5. Work straight on `main`; never add git hooks, commit gates, GPG requirements, PR templates, or `.github/copilot-instructions.md`.

@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Release Artifacts & SLSA Provenance
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify frozen artifacts and generate SHA256SUMS
+        run: |
+          sha256sum -c data/MANIFEST.sha256
+          sha256sum -c MANIFEST.sha256
+          sha256sum \
+            dist/Donahue_2026_barker_hadamard_frontier.pdf \
+            dist/arxiv_submission.tar.gz \
+            MANIFEST.sha256 \
+            CHECKSUMS.sha256 \
+            data/MANIFEST.sha256 \
+            data/MANIFEST.sha256.tsr \
+            data/MANIFEST.sha256.ots > SHA256SUMS
+          cat SHA256SUMS
+      - name: Generate SLSA build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/Donahue_2026_barker_hadamard_frontier.pdf
+            dist/arxiv_submission.tar.gz
+            MANIFEST.sha256
+            SHA256SUMS
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "${TAG}" \
+            dist/Donahue_2026_barker_hadamard_frontier.pdf \
+            dist/arxiv_submission.tar.gz \
+            MANIFEST.sha256 \
+            CHECKSUMS.sha256 \
+            data/MANIFEST.sha256 \
+            data/MANIFEST.sha256.tsr \
+            data/MANIFEST.sha256.ots \
+            SHA256SUMS \
+            --title "barker-hadamard-frontier ${TAG}" \
+            --notes "Frozen six-kernel Lean 4.35.0 formalization, 4-language differential dataset, AMS-LaTeX manuscript PDF, clean-room arXiv submission tarball, SHA-256 manifests, and DigiCert RFC 3161 + Bitcoin OpenTimestamps proofs. Not peer reviewed."

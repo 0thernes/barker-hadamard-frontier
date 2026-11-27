@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Proof or Feature Proposal
+description: Propose a new Lean theorem, elimination of Classical.choice, or verifier enhancement
+labels: ["gap"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Mathematical or Engineering Goal
+      placeholder: State the exact theorem statement or enhancement clearly
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Proposed Verification Plan
+      placeholder: How will this be checked across Lean kernels, Rust/C11/Python oracles, and tests?
+    validations:
+      required: true

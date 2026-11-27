@@ -1,0 +1,180 @@
+{
+  "normalized_odd_representatives": [
+    {
+      "autocorrelations": [],
+      "first_nondiv_index_e": null,
+      "n": 1,
+      "run_endpoints": [
+        0,
+        1
+      ],
+      "s1": 1,
+      "s_e": null,
+      "sequence": [
+        1
+      ]
+    },
+    {
+      "autocorrelations": [
+        0,
+        -1
+      ],
+      "first_nondiv_index_e": 2,
+      "n": 3,
+      "run_endpoints": [
+        0,
+        2,
+        3
+      ],
+      "s1": 2,
+      "s_e": 3,
+      "sequence": [
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "autocorrelations": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "first_nondiv_index_e": 2,
+      "n": 5,
+      "run_endpoints": [
+        0,
+        3,
+        4,
+        5
+      ],
+      "s1": 3,
+      "s_e": 4,
+      "sequence": [
+        1,
+        1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "autocorrelations": [
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        -1
+      ],
+      "first_nondiv_index_e": 2,
+      "n": 7,
+      "run_endpoints": [
+        0,
+        3,
+        5,
+        6,
+        7
+      ],
+      "s1": 3,
+      "s_e": 5,
+      "sequence": [
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "autocorrelations": [
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        -1
+      ],
+      "first_nondiv_index_e": 3,
+      "n": 11,
+      "run_endpoints": [
+        0,
+        3,
+        6,
+        7,
+        9,
+        10,
+        11
+      ],
+      "s1": 3,
+      "s_e": 7,
+      "sequence": [
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "autocorrelations": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "first_nondiv_index_e": 2,
+      "n": 13,
+      "run_endpoints": [
+        0,
+        5,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "s1": 5,
+      "s_e": 7,
+      "sequence": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        1
+      ]
+    }
+  ],
+  "odd_laws_verified_count_all_symmetries": 22,
+  "schema_version": "1.0.0"
+}

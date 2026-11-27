@@ -1,0 +1,51 @@
+{
+  "constant_four_counterexample": {
+    "c1": 3,
+    "is_barker": false,
+    "sequence": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "relaxed_bound_2_length_15": {
+    "aperiodic_autocorrelations": [
+      0,
+      -1,
+      2,
+      -1,
+      2,
+      1,
+      -2,
+      1,
+      2,
+      1,
+      0,
+      1,
+      0,
+      -1
+    ],
+    "is_barker": false,
+    "max_nontrivial_abs_autocorrelation": 2,
+    "n": 15,
+    "sequence": [
+      1,
+      -1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  "schema_version": "1.0.0"
+}
