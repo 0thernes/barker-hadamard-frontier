@@ -1,0 +1,36 @@
+{
+  "title": "A Zero-Mathlib, Zero-Classical.choice Lean 4.35.0 Six-Kernel Formalization of the Odd-Length Barker Classification, Order-16 Circulant Hadamard Exclusion, and Reduction to Ryser's Conjecture",
+  "description": "Zero-Mathlib, 100% zero-Classical.choice Lean 4.35.0 six-kernel formalization (210 theorems, 19 Palomar Comparator targets, 40/40 audited declarations strictly [propext, Quot.sound]) proving unconditional odd-length Barker classification (n in {1,3,5,7,11,13}), even n == 2 (mod 4) exclusion, general d-quotient folding, elementary order-16 Circulant Hadamard impossibility (refuting all 14 <= n <= 35 Barker lengths), and a biconditional statement bridge + kernel-checked reduction H_CirculantHadamard -> UpstreamBarkerConjecture pinned to google-deepmind/formal-conjectures commit 9097e2f90e66.",
+  "upload_type": "software",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, WA, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "keywords": [
+    "Barker sequences",
+    "Circulant Hadamard matrices",
+    "Ryser conjecture",
+    "formal-conjectures",
+    "Lean 4",
+    "formal verification",
+    "zero-Mathlib",
+    "Palomar Registry"
+  ],
+  "notes": "Code and Lean 4.35.0 proofs are licensed under Apache-2.0; manuscripts and figures are licensed under CC-BY-4.0. Independent research preprint (v1.0.0); not externally peer-reviewed. AI tools (Antigravity / Google DeepMind) assisted under human direction and audit.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/0thernes/barker-hadamard-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/google-deepmind/formal-conjectures",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ]
+}
