@@ -53,11 +53,11 @@ sources:
     type: "paper"
     relationship: "background"
     note: "Background literature and upstream formal-conjectures reference for Barker sequence length constraints."
-  - title: "The Barker sequence conjecture for odd lengths"
+  - title: "Barker sequences of odd length"
     authors:
       - "B. Schmidt"
       - "J. Willms"
-    id: "https://doi.org/10.1007/s10623-015-0084-4"
+    id: "https://doi.org/10.1007/s10623-015-0104-4"
     type: "paper"
     relationship: "independently-proves"
     note: "Formalizes the Schmidt-Willms odd-length classification, Turyn-Storer skew-symmetry and doubling laws, even-length Circulant Hadamard reduction, general d-quotient folding, and elementary order-16 exclusion in zero-Mathlib, zero-Classical.choice Lean 4.35.0."
