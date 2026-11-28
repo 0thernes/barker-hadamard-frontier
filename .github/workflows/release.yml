@@ -25,7 +25,7 @@ jobs:
             dist/arxiv_submission.tar.gz \
             MANIFEST.sha256 \
             CHECKSUMS.sha256 \
-            data/MANIFEST.sha256 \
+            DATA_MANIFEST.sha256 \
             data/MANIFEST.sha256.tsr \
             data/MANIFEST.sha256.ots > SHA256SUMS
           cat SHA256SUMS
@@ -50,7 +50,7 @@ jobs:
               dist/arxiv_submission.tar.gz \
               MANIFEST.sha256 \
               CHECKSUMS.sha256 \
-              data/MANIFEST.sha256 \
+              DATA_MANIFEST.sha256 \
               data/MANIFEST.sha256.tsr \
               data/MANIFEST.sha256.ots \
               SHA256SUMS \
@@ -61,7 +61,7 @@ jobs:
               dist/arxiv_submission.tar.gz \
               MANIFEST.sha256 \
               CHECKSUMS.sha256 \
-              data/MANIFEST.sha256 \
+              DATA_MANIFEST.sha256 \
               data/MANIFEST.sha256.tsr \
               data/MANIFEST.sha256.ots \
               SHA256SUMS \
