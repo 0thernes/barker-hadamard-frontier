@@ -20,6 +20,7 @@ jobs:
         run: |
           sha256sum -c data/MANIFEST.sha256
           sha256sum -c MANIFEST.sha256
+          cp data/MANIFEST.sha256 DATA_MANIFEST.sha256
           sha256sum \
             dist/Donahue_2026_barker_hadamard_frontier.pdf \
             dist/arxiv_submission.tar.gz \
