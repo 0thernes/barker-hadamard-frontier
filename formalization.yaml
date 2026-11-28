@@ -1,32 +1,109 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # SPDX-License-Identifier: Apache-2.0
-# Palomar Registry formalization metadata (placed inside lean/ and mirrored at repo root)
-title: "Zero-Mathlib, Zero-Classical.choice Lean 4.35.0 Six-Kernel Formalization of the Odd-Length Barker Classification, Order-16 Circulant Hadamard Impossibility, and Reduction to Ryser's Conjecture"
-version: "1.0.0"
-authors:
-  - name: "Alexander Stephen Donahue"
-    orcid: "0009-0006-8168-9648"
-    affiliation: "Independent Researcher, Spokane, WA, USA"
-    email: "0_0@0thernes.art"
-repository: "https://github.com/0thernes/barker-hadamard-frontier"
-license: "Apache-2.0"
-lean_toolchain: "leanprover/lean4:v4.35.0"
-mathlib_dependency: "none"
-challenge_module: "PalomarChallenge"
-solution_module: "PalomarSolution"
-comparator_config: "comparator.json"
-palomar_targets: 19
-audited_declarations: 40
-permitted_axioms: ["propext", "Quot.sound"]
-zero_choice_status: "100% of all 40 audited declarations (all 19 Palomar targets, 7 non-vacuity witnesses, and 14 adversarial/sharpness theorems) use strictly [propext, Quot.sound] with ZERO Classical.choice."
-upstream_sources:
-  - repo: "https://github.com/google-deepmind/formal-conjectures"
-    commit: "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
-    files:
-      - "FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
-      - "FormalConjectures/Arxiv/2402.13202/CirculantHadamard.lean"
+version: "v0.4"
+release_version: "1.0.0"
+
+project:
+  name: "Zero-Mathlib, Zero-Classical.choice Lean 4.35.0 Formalization of the Odd-Length Barker Classification, Order-16 Circulant Hadamard Exclusion, and Reduction to Ryser's Conjecture"
+  description: >-
+    Zero-Mathlib, 100% zero-Classical.choice Lean 4.35.0 formalization (40/40 audited
+    declarations strictly within [propext, Quot.sound]) proving: (1) complete
+    unconditional odd-length Barker sequence classification n in {1, 3, 5, 7, 11, 13}
+    via Turyn-Storer skew-symmetry, doubling law, and Schmidt-Willms run bounds
+    (T2a-T2f); (2) unconditional even-length Barker laws: periodic mod-4 law,
+    impossibility of n == 2 (mod 4) for n >= 6, even n > 2 implies integer Circulant
+    Hadamard matrix M^T M = n I_n, square law n = 4u^2, Turyn 2-coset balance,
+    general d-quotient folding (T1g), and elementary algebraic impossibility of
+    order-16 Circulant Hadamard matrices (T1h), pushing the unconditional Barker
+    filter to n = 4u^2 >= 36 (refuting every length 14 <= n <= 35, T3b); and
+    (3) verbatim biconditional statement bridge to google-deepmind/formal-conjectures
+    commit 9097e2f90e66 (FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean) and
+    kernel-checked conditional reduction H_CirculantHadamard -> UpstreamBarkerConjecture
+    (T3a, T3c, T3d). Does not unconditionally prove Ryser's Circulant Hadamard
+    Conjecture (H_CirculantHadamard) for even n = 4u^2 >= 36.
+  authors:
+    - name: "Alexander S. Donahue"
+      orcid: "0009-0006-8168-9648"
+      email: "0_0@0thernes.art"
+      affiliation: "Independent Researcher, Spokane, WA, USA"
+  responsible_maintainers:
+    - name: "Alexander S. Donahue"
+      github: "0thernes"
+      orcid: "0009-0006-8168-9648"
+      email: "0_0@0thernes.art"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+    - "cs.IT"
+    - "cs.LO"
+  msc2020:
+    - "05B20"
+    - "11B83"
+    - "94A55"
+    - "03B35"
+
+sources:
+  - title: "A note on Barker sequences of even length"
+    authors:
+      - "J. Willms"
+    id: "https://arxiv.org/abs/2104.00502"
+    type: "paper"
+    relationship: "background"
+    note: "Background literature and upstream formal-conjectures reference for Barker sequence length constraints."
+  - title: "The Barker sequence conjecture for odd lengths"
+    authors:
+      - "B. Schmidt"
+      - "J. Willms"
+    id: "https://doi.org/10.1007/s10623-015-0084-4"
+    type: "paper"
+    relationship: "independently-proves"
+    note: "Formalizes the Schmidt-Willms odd-length classification, Turyn-Storer skew-symmetry and doubling laws, even-length Circulant Hadamard reduction, general d-quotient folding, and elementary order-16 exclusion in zero-Mathlib, zero-Classical.choice Lean 4.35.0."
+  - title: "On binary sequences"
+    authors:
+      - "R. Turyn"
+      - "J. Storer"
+    id: "https://doi.org/10.1090/S0002-9939-1961-0125026-2"
+    type: "paper"
+    relationship: "background"
+    note: "Original skew-symmetry, doubling, and even-length Circulant Hadamard reduction framework."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+    relationship: "other"
+    note: "Pinned upstream statement bridged biconditionally in FormalConjecturesBridge.lean (T3c, T3d)."
+
+status:
+  scope: >-
+    Unconditional zero-Mathlib, zero-Classical.choice proofs of odd-length Barker
+    classification, even n == 2 (mod 4) elimination, order-16 Circulant Hadamard
+    impossibility, unconditional 14 <= n <= 35 Barker exclusion, and kernel-checked
+    reduction H_CirculantHadamard -> UpstreamBarkerConjecture. Even Barker lengths
+    n = 4u^2 >= 36 remain conditional on H_CirculantHadamard.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+
 automation:
-  ai_assistance: "AI coding and proof-engineering assistance (Antigravity / Gemini) used for Lean proof drafting, multi-language verifier implementation, and manuscript formatting."
-  human_role: "Problem selection, mathematical direction, statement-fidelity verification, epistemic scoping, and acceptance."
-  kernels_verified: ["lean", "leanchecker --fresh", "leanchecker-paranoid", "con-leche --verified", "con-ron --verified", "nanoda_bin"]
-limitations: "Does not unconditionally prove Ryser's Circulant Hadamard Conjecture (H_CirculantHadamard) or eliminate even Barker lengths n = 4 u^2 >= 36 (u >= 3) without H_CirculantHadamard; external real-matrix Circulant Hadamard preprints are not imported."
-review_status: "Preprint; not peer reviewed"
+  methods:
+    - method: "manual"
+      notes: "Alexander S. Donahue directed problem selection, upstream formal-conjectures bridge scoping, non-vacuity and adversarial audits, and publication review."
+    - method: "agent"
+      models:
+        - "Gemini (Antigravity)"
+      framework: "Antigravity"
+      notes: >-
+        Assisted with zero-Mathlib, zero-Classical.choice Lean 4.35.0 proof engineering,
+        Rust/C11/Python differential verifiers, and AMS-LaTeX manuscript drafting under
+        human direction.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    Not externally peer-reviewed. All 40 audited declarations use strictly [propext, Quot.sound]
+    (zero Classical.choice) and pass all 6 independent Lean 4.35.0 proof kernels plus Rust,
+    ISO C11 (+ 100k fuzzing), and Python/Hypothesis/mutation suites.
