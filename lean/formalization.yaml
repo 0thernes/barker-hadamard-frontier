@@ -22,9 +22,13 @@ project:
     (T3a, T3c, T3d). Does not unconditionally prove Ryser's Circulant Hadamard
     Conjecture (H_CirculantHadamard) for even n = 4u^2 >= 36.
   authors:
-    - "Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)"
+    - name: "Alexander Stephen Donahue"
+      github: "0thernes"
+      orcid: "0009-0006-8168-9648"
   responsible_maintainers:
-    - "Alexander Stephen Donahue (@0thernes, 0_0@0thernes.art, ORCID: 0009-0006-8168-9648)"
+    - name: "Alexander Stephen Donahue"
+      github: "0thernes"
+      orcid: "0009-0006-8168-9648"
   license: "Apache-2.0"
 
 classification:
