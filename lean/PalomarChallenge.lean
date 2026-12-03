@@ -88,13 +88,12 @@ def firstDiff (a : List Int) (v : Int) : Nat → Nat → Nat
   | i, fuel + 1 =>
     if a.getD i 0 ≠ v then i else firstDiff a v (i + 1) fuel
 
-def runEnd (a : List Int) : Nat → Nat
-  | 0 => 0
-  | j + 1 =>
-    if runEnd a j < a.length then
-      firstDiff a (a.getD (runEnd a j) 0) (runEnd a j) (a.length - runEnd a j)
+def runEnd (a : List Int) (n : Nat) : Nat :=
+  Nat.rec 0 (fun _ prev =>
+    if prev < a.length then
+      firstDiff a (a.getD prev 0) prev (a.length - prev)
     else
-      a.length
+      a.length) n
 
 end BarkerFrontier
 

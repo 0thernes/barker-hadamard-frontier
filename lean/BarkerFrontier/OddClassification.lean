@@ -112,13 +112,12 @@ theorem firstDiff_le_witness {a : List Int} {v : Int} {i fuel t : Nat}
       exact ih (by omega) (by omega)
 
 /-- `j`-th run endpoint `s_j` of a list `a` (`s_0 = 0`, `s_{j+1}` = end of run starting at `s_j`). -/
-def runEnd (a : List Int) : Nat → Nat
-  | 0 => 0
-  | j + 1 =>
-    if runEnd a j < a.length then
-      firstDiff a (a.getD (runEnd a j) 0) (runEnd a j) (a.length - runEnd a j)
+def runEnd (a : List Int) (n : Nat) : Nat :=
+  Nat.rec 0 (fun _ prev =>
+    if prev < a.length then
+      firstDiff a (a.getD prev 0) prev (a.length - prev)
     else
-      a.length
+      a.length) n
 
 theorem runEnd_zero (a : List Int) : runEnd a 0 = 0 := rfl
 
