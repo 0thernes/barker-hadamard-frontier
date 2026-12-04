@@ -16,10 +16,14 @@ project:
     general d-quotient folding (T1g), and elementary algebraic impossibility of
     order-16 Circulant Hadamard matrices (T1h), pushing the unconditional Barker
     filter to n = 4u^2 >= 36 (refuting every length 14 <= n <= 35, T3b); and
-    (3) verbatim biconditional statement bridge to google-deepmind/formal-conjectures
-    commit 9097e2f90e66 (FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean) and
-    kernel-checked conditional reduction H_CirculantHadamard -> UpstreamBarkerConjecture
-    (T3a, T3c, T3d). Does not unconditionally prove Ryser's Circulant Hadamard
+    (3) biconditional equivalence and kernel-checked conditional reduction
+    H_CirculantHadamard -> UpstreamBarkerConjecture against a local zero-Mathlib
+    replica of google-deepmind/formal-conjectures commit 9097e2f90e66
+    (FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean) (T3a, T3c, T3d);
+    Comparator checks T3c and T3d against the local replica in PalomarChallenge.lean
+    rather than importing the upstream file directly, and lean/STATEMENT_FIDELITY.md
+    provides an inspectable verbatim side-by-side comparison with the pinned upstream
+    declaration. Does not unconditionally prove Ryser's Circulant Hadamard
     Conjecture (H_CirculantHadamard) for even n = 4u^2 >= 36.
   authors:
     - name: "Alexander Stephen Donahue"
@@ -71,15 +75,23 @@ sources:
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
     relationship: "other"
-    note: "Pinned upstream statement bridged biconditionally in FormalConjecturesBridge.lean (T3c, T3d)."
+    note: >-
+      Pinned upstream statement replicated locally without Mathlib as
+      BarkerFrontier.UpstreamBridge.UpstreamBarkerConjecture (bridged in T3c and T3d).
+      Comparator checks T3c and T3d against the local replica only; see
+      lean/STATEMENT_FIDELITY.md for a verbatim side-by-side comparison with the
+      pinned upstream file (SHA-256 b461185d220969981b3d9c4f1c7aca2f999976ba2590d28e24ddaff7e1728cbc).
 
 status:
   scope: >-
     Unconditional zero-Mathlib, zero-Classical.choice proofs of odd-length Barker
     classification, even n == 2 (mod 4) elimination, order-16 Circulant Hadamard
     impossibility, unconditional 14 <= n <= 35 Barker exclusion, and kernel-checked
-    reduction H_CirculantHadamard -> UpstreamBarkerConjecture. Even Barker lengths
-    n = 4u^2 >= 36 remain conditional on H_CirculantHadamard.
+    equivalence/reduction (T3a, T3c, T3d) targeting the local zero-Mathlib replica
+    UpstreamBarkerConjecture (external correspondence to google-deepmind/formal-conjectures
+    commit 9097e2f90e66 is documented side by side in lean/STATEMENT_FIDELITY.md rather
+    than checked by Comparator). Even Barker lengths n = 4u^2 >= 36 remain conditional
+    on H_CirculantHadamard.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -102,6 +114,8 @@ automation:
 review:
   status: "self-assessed"
   notes: >-
-    Not externally peer-reviewed. All 40 audited declarations use strictly [propext, Quot.sound]
-    (zero Classical.choice) and pass all 6 independent Lean 4.35.0 proof kernels plus Rust,
-    ISO C11 (+ 100k fuzzing), and Python/Hypothesis/mutation suites.
+    Not externally peer-reviewed. All 40 audited declarations use strictly
+    [propext, Quot.sound] (zero Classical.choice) in the repository's own Lean 4.35.0
+    CI checks (lake build, VerifyAxioms.lean, leanchecker, and local multi-checker CI)
+    alongside Rust, ISO C11 (+ 100k fuzzing), and Python/Hypothesis/mutation suites,
+    distinct from Palomar's own recorded verification run.

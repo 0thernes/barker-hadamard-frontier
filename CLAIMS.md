@@ -25,7 +25,7 @@ Every single declaration below depends **strictly on `[propext, Quot.sound]`** �
 | `T2e` | Run upper bound (Schmidt–Willms Lemma 4): $n \le s_1 + s_e + 1$ | `prove_t2e` | `propext, Quot.sound` |
 | `T2f` | Complete odd-length Barker classification: $n \in \{1, 3, 5, 7, 11, 13\}$ and $n \le 13$ | `prove_t2f` | `propext, Quot.sound` |
 | `T3b` | Unconditional $n > 13$ structural filter: $4 \mid n$, $n \ge 36$, $n = 4u^2$ ($u \ge 3$), CH, $S_{\mathrm{even}} S_{\mathrm{odd}} = 0$, $C_{2j} = 0$ (unconditionally eliminating every $14 \le n \le 35$) | `prove_t3b` | `propext, Quot.sound` |
-| `T3c` | Constructive biconditional equivalence `BarkerConjectureStmt ↔ UpstreamBarkerConjecture` | `prove_t3c` | `propext, Quot.sound` |
+| `T3c` | Constructive biconditional equivalence `BarkerConjectureStmt ↔ UpstreamBarkerConjecture` (targets the local zero-Mathlib replica; external correspondence to commit `9097e2f90e66` inspected side by side in `lean/STATEMENT_FIDELITY.md`) | `prove_t3c` | `propext, Quot.sound` |
 | `NonVacuity` | All known Barker lengths $\{0,1,2,3,4,5,7,11,13\}$, CH orders $\{1,4\}$, $n=4$ coset balance $(2,0)$ & $d=2$ quotient folding, and $n=13$ run endpoints $(5,7,2)$ | `NonVacuity.*` (7 decls) | `propext, Quot.sound` |
 | `Adversarial` | Refutations of $n \le 12$, $\mathrm{CH} \le 3$, $[1,1,1,1]$, order-16 CH, every Barker length $14 \le n \le 35$ plus $\{6,8,9,10,12\}$, and length-15 sharpness witness ($\max |C_k| = 2$) | `AdversarialTests.*` (14 decls) | `propext, Quot.sound` |
 
@@ -34,7 +34,7 @@ Every single declaration below depends **strictly on `[propext, Quot.sound]`** �
 | Claim ID | Statement Summary | Lean Theorem (`PalomarSolution`) | Explicit Hypothesis |
 |---|---|---|---|
 | `T3a` | `H_CirculantHadamard → BarkerConjectureStmt` | `prove_t3a` (`propext, Quot.sound`) | `H_CirculantHadamard` (Ryser's integer Circulant Hadamard Conjecture) |
-| `T3d` | `H_CirculantHadamard → UpstreamBarkerConjecture` | `prove_t3d` (`propext, Quot.sound`) | `H_CirculantHadamard` |
+| `T3d` | `H_CirculantHadamard → UpstreamBarkerConjecture` (targets the local zero-Mathlib replica; external correspondence documented in `lean/STATEMENT_FIDELITY.md`) | `prove_t3d` (`propext, Quot.sound`) | `H_CirculantHadamard` |
 
 ## 3. Exhaustive Four-Language Computational Verification (`[EXACT-COMP]`)
 
