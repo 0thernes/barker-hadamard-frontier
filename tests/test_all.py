@@ -126,6 +126,10 @@ def test_negative_and_regression_boundaries() -> None:
         verify_even_coset_balance((1, 1, 1, 1))
 
 
+def test_hadamard16_example() -> None:
+    subprocess.run([sys.executable, "-I", "-B", "-O", str(ROOT / "examples" / "hadamard16.py")], check=True)
+
+
 def test_golden_datasets_snapshot_integrity() -> None:
     ex = json.loads((ROOT / "data" / "barker_exhaustive_n1_to_24.json").read_text(encoding="utf-8"))
     ch = json.loads((ROOT / "data" / "circulant_hadamard_n1_to_20.json").read_text(encoding="utf-8"))
